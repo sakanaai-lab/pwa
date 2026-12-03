@@ -150,10 +150,11 @@ describe('GPT-6.2 Astra / Sol', () => {
         expect(openaiIsReasoningModel('gpt-6.2-sol')).toBe(true);
     });
 
-    // none は拒否される。選べる値はモデルのページに載っていないので、共通の low / medium / high に絞る
-    it('推論の強さは low / medium / high（none は出さない・送らない）', () => {
+    // none は拒否される。当初はモデルのページで選べる値を確かめられず low / medium / high に絞っていたが、
+    // 2026-12 にモデルのページで low〜max と確認できた
+    it('推論の強さは low〜max（none は出さない・送らない）', () => {
         for (const m of ['gpt-6.2-astra', 'gpt-6.2-sol']) {
-            expect(getOpenAIReasoningLevels(m)).toEqual(['low', 'medium', 'high']);
+            expect(getOpenAIReasoningLevels(m)).toEqual(['low', 'medium', 'high', 'xhigh', 'max']);
             expect(openaiSupportsReasoningNone(m)).toBe(false);
             expect(resolveOpenAIReasoningEffort(m, 'none')).toBeNull();
             expect(resolveOpenAIReasoningEffort(m, 'high')).toBe('high');

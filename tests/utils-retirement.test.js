@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { getRetirementSuccessor, getScheduledRetirementAt, filterLiveModels } from '../src/utils/retirement.js';
+import { modelDisplayLabel } from '../src/utils/model-label.js';
 import { OPENAI_MODELS, RETIRED_MODEL_MAP, SCHEDULED_RETIREMENTS, DEFAULT_OPENAI_MODEL } from '../src/constants.js';
 
 const read = (p) => readFileSync(resolve(process.cwd(), p), 'utf8');
@@ -36,9 +37,30 @@ describe('getRetirementSuccessor', () => {
     });
 
     // 告知に載っているのはスナップショットだけで、別名の 'o3' は載っていない
-    it('告知に無い別名は推測で入れない', () => {
-        expect(getRetirementSuccessor('o3', Date.UTC(2027, 0, 1))).toBeNull();
-        expect(getRetirementSuccessor('o3-2025-04-16', Date.UTC(2026, 11, 11))).toBe('gpt-5.6-sol');
+    // 以前は告知表に 'o3' が無かったので入れていなかった。2026-12 の告知表で別名も載り、
+    // 後継が GPT-6.2 Sol に改められたのに合わせて更新した
+    it('告知に載った別名と後継に従う', () => {
+        expect(getRetirementSuccessor('o3', Date.UTC(2026, 11, 10))).toBeNull();
+        expect(getRetirementSuccessor('o3', Date.UTC(2026, 11, 11))).toBe('gpt-6.2-sol');
+        expect(getRetirementSuccessor('o3-2025-04-16', Date.UTC(2026, 11, 11))).toBe('gpt-6.2-sol');
+        expect(getRetirementSuccessor('gpt-5-mini', Date.UTC(2026, 11, 11))).toBe('gpt-6.1-terra');
+        expect(getRetirementSuccessor('gpt-5-nano', Date.UTC(2026, 11, 11))).toBe('gpt-6-luna');
+        // 告知に無い名前は推測で入れない
+        expect(getRetirementSuccessor('gpt-5.6-sol', Date.UTC(2027, 6, 1))).toBeNull();
+    });
+
+    it('Gemini 4 Argon は 12/15 から Carbon へ', () => {
+        expect(getRetirementSuccessor('gemini-4-argon', Date.UTC(2026, 11, 14, 23, 59))).toBeNull();
+        expect(getRetirementSuccessor('gemini-4-argon', Date.UTC(2026, 11, 15))).toBe('gemini-4-carbon');
+    });
+
+    it('提供が終わったモデルは今すぐ後継へ', () => {
+        const now = Date.UTC(2026, 11, 3);
+        expect(getRetirementSuccessor('claude-sonnet-4-5-20250929', now)).toBe('claude-sonnet-5-5');
+        expect(getRetirementSuccessor('grok-build-0.1', now)).toBe('grok-4.7');
+        expect(getRetirementSuccessor('groq/compound', now)).toBe('openai/gpt-oss-120b');
+        expect(getRetirementSuccessor('qwen/qwen3.6-27b', now)).toBe('qwen/qwen3.8-27b');
+        expect(getRetirementSuccessor('open-mistral-nemo', now)).toBe('mistral-small-latest');
     });
 
     it('表を差し替えられる', () => {
@@ -57,19 +79,19 @@ describe('getScheduledRetirementAt', () => {
 });
 
 describe('filterLiveModels', () => {
+    // o4-mini は終了済みで一覧から外したので、o3（12/11 終了）と GPT-4o（2027/1/14 終了）で確かめる
     it('終了日を過ぎたモデルだけ一覧から消える', () => {
-        const before = filterLiveModels(OPENAI_MODELS, BEFORE_O4).map((m) => m.value);
-        expect(before).toContain('o4-mini');
+        const before = filterLiveModels(OPENAI_MODELS, Date.UTC(2026, 11, 10)).map((m) => m.value);
+        expect(before).toContain('o3');
         expect(before).toContain('gpt-4o');
 
-        const mid = filterLiveModels(OPENAI_MODELS, AFTER_O4).map((m) => m.value);
-        expect(mid).not.toContain('o4-mini');
+        const mid = filterLiveModels(OPENAI_MODELS, Date.UTC(2026, 11, 11)).map((m) => m.value);
+        expect(mid).not.toContain('o3');
         expect(mid).toContain('gpt-4o');
 
         const after = filterLiveModels(OPENAI_MODELS, AFTER_4O).map((m) => m.value);
         expect(after).not.toContain('gpt-4o');
         expect(after).toContain('gpt-6-luna');
-        expect(after).toContain('o3');
     });
 });
 
@@ -87,11 +109,15 @@ describe('終了予定の表の整合', () => {
         expect(new Set(scheduledKeys).size).toBe(scheduledKeys.length);
     });
 
-    it('一覧に残している終了予定のモデルは、ラベルに終了日を書いている', () => {
+    // 以前はラベルに終了日を手で書いていた。今は modelDisplayLabel が SCHEDULED_RETIREMENTS から自動で添える
+    it('一覧に残している終了予定のモデルは、表示名に終了日が自動で付く', () => {
+        const now = Date.UTC(2026, 11, 3);
         const unlabeled = OPENAI_MODELS
-            .filter((m) => getScheduledRetirementAt(m.value) !== null && !m.label.includes('終了'))
+            .filter((m) => getScheduledRetirementAt(m.value) !== null && !modelDisplayLabel(m, now).includes('終了'))
             .map((m) => m.value);
         expect(unlabeled).toEqual([]);
+        // 手で書いた終了日は残っていない（終了日が変わったときに食い違うため）
+        expect(OPENAI_MODELS.filter((m) => m.label.includes('終了')).map((m) => m.value)).toEqual([]);
     });
 
     // 回帰: 既定が終了予定のモデルだと、終了日を過ぎた初回起動でいきなりエラーになる

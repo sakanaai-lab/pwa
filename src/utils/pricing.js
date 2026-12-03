@@ -70,15 +70,19 @@ export const MODEL_PRICING = {
     // Groq — https://console.groq.com/docs/models
     // 'openai/gpt-oss-120b' はベンダー接頭辞が外れて 'gpt-oss-120b' になる。
     // キャッシュ割引の記載が無いので cr は入力と同額にしてある。
-    // Compound（groq/compound・compound-mini）は内部で複数モデルを使う仕組みで
-    // 単体の単価表記が無く、Llama 3.3 70B / 3.1 8B と MiniMax M2.7 は
-    // Enterprise（要問い合わせ）扱いのため、いずれも載せていない。
-    'gpt-oss-120b': { in: 0.15,  out: 0.60, cr: 0.15  },
-    'gpt-oss-20b':  { in: 0.075, out: 0.30, cr: 0.075 },
+    // Llama 3.3 70B / 3.1 8B と MiniMax M2.7 は Enterprise（要問い合わせ）扱いのため載せていない
+    // （Compound は 2026-09-21 に提供終了）。
+    // GPT-OSS は 2026-12-03 に確かめた時点で値上がりしていた（改定日の告知は見当たらない）。
+    // それより前のメッセージは MODEL_PRICING_BEFORE_DEC_2026_CHECK の旧単価で計算する。
+    'gpt-oss-120b': { in: 0.33,  out: 0.71, cr: 0.33  },
+    'gpt-oss-20b':  { in: 0.17,  out: 0.36, cr: 0.17  },
+    'qwen3-8-27b':  { in: 0.80,  out: 4,    cr: 0.80  },
     'qwen3-6-27b':  { in: 0.60,  out: 3,    cr: 0.60  },
 
     // Mistral — https://mistral.ai/pricing/api
     // '-latest' が付くので前方一致で引く。open-mistral-nemo は料金表から消えたため無し。
+    // Mistral Large 4（v26.10）。'mistral-large-latest' がこれを指すかは未確認なので、明示した ID だけに当てる
+    'mistral-large-4': { in: 0.70, out: 2.10, cr: 0.07 },
     'mistral-large':  { in: 0.50, out: 1.50, cr: 0.50 },
     'mistral-medium': { in: 1.50, out: 7.50, cr: 1.50 },
     'mistral-small':  { in: 0.15, out: 0.60, cr: 0.15 },
@@ -91,6 +95,8 @@ export const MODEL_PRICING = {
     // Flash 系（4.7 / 4.5 / 4.6V）は入出力とも無料。
     // 前方一致なので、長いキーを先に置くこと（'glm-5-3-flash' は 'glm-5-3' より前、
     // 'glm-4-7-flashx' は 'glm-4-7-flash' より前、'glm-5-1' 等は 'glm-5' より前）。
+    'glm-5-4':        { in: 1.40,  out: 4.40, cr: 0.26  },  // 料金表の「Latest Models」に掲載（2026-12-03 確認）
+    'glm-5-3-flashx': { in: 0.37,  out: 1.25, cr: 0.075 },  // 'glm-5-3-flash' より前に置くこと
     'glm-5-3-flash':  { in: 0.15,  out: 0.50, cr: 0.03  },  // 2026-09-09 に50%割引が終了
     'glm-5-3':        { in: 1.40,  out: 4.40, cr: 0.26  },
     'glm-5-2':        { in: 1.40,  out: 4.40, cr: 0.26  },
@@ -113,6 +119,8 @@ export const MODEL_PRICING = {
     'muse-spark-1-2-contributor': { in: 0.10, out: 0.20, cr: 0.002 },
     'muse-wonder-1-0':            { in: 4,    out: 20,   cr: 0.20 },
     'muse-spark-1-3':             { in: 1.25, out: 4.25, cr: 0.15 },
+    // Muse Ember 1.0。入力が 200K トークンを超えると、リクエスト全体が上位段の単価になる
+    'muse-ember-1-0':             { in: 0.10, out: 0.50, cr: 0.004, longCtx: { threshold: 200_000, in: 0.30, out: 1.50, cr: 0.012 } },
     'muse-spark-1-2':             { in: 1.25, out: 4.25, cr: 0.15 },
     'muse-spark-1-1':             { in: 1.25, out: 4.25, cr: 0.15 },
 
@@ -135,7 +143,7 @@ export const MODEL_PRICING = {
     'gpt-6-1-terra': { in: 1,    out: 5,    cr: 0.05, longCtx: { threshold: 272_000, in: 2,    out: 7.50, cr: 0.10 } },
     'gpt-6-sol':     { in: 2,    out: 10,   cr: 0.20, longCtx: { threshold: 272_000, in: 4,    out: 15,   cr: 0.40 } },
     'gpt-6-luna':    { in: 0.10, out: 0.50, cr: 0.01, longCtx: { threshold: 272_000, in: 0.20, out: 0.75, cr: 0.02 } },
-    'gpt-5-6-sol':   { in: 4,    out: 20,   cr: 0.40 },  // 2026-08-21 値下げ（少なくとも11/21まで）
+    'gpt-5-6-sol':   { in: 5,    out: 30,   cr: 0.50 },  // 値下げ（2026-08-21〜）は終わり、元の単価に戻った
     'gpt-5-6-terra': { in: 2,    out: 12,   cr: 0.20 },
     'gpt-5-6-luna':  { in: 0.20, out: 1.20, cr: 0.02 },
     'gpt-5-5-pro':   { in: 30,   out: 180,  cr: 30 },    // キャッシュ割引の提供なし
@@ -203,6 +211,17 @@ export const GPT_56_SOL_PRICE_CUT_AT = Date.UTC(2026, 7, 21, 0, 0, 0);
 // 値下げ前の GPT-5.6 Sol 料金。過去のメッセージを当時の単価で計算するために残してある。
 export const MODEL_PRICING_BEFORE_SOL_CUT = {
     'gpt-5-6-sol': { in: 5, out: 30, cr: 0.50 },
+};
+
+// 2026-12-03 の確認で単価が変わっていたもの。どちらも改定日の告知が見当たらないため、
+// 確認した日（UTC の 0時）で切り替える。それより前のメッセージは下の旧単価で計算する。
+// - GPT-5.6 Sol: 値下げ価格（「少なくとも 2026-11-21 まで」）が終わり、元の $5 / $30 に戻った
+// - GPT-OSS 120B / 20B（Groq）: 値上がりした
+export const DEC_2026_PRICE_CHECK_AT = Date.UTC(2026, 11, 3, 0, 0, 0);
+export const MODEL_PRICING_BEFORE_DEC_2026_CHECK = {
+    'gpt-5-6-sol':  { in: 4,     out: 20,   cr: 0.40  },
+    'gpt-oss-120b': { in: 0.15,  out: 0.60, cr: 0.15  },
+    'gpt-oss-20b':  { in: 0.075, out: 0.30, cr: 0.075 },
 };
 
 // Gemini 3.7 / 3.6 Flash の期間限定割引の終了時刻。
@@ -292,6 +311,12 @@ export function getPricing(modelName, timestamp) {
     // GPT-5.6 Sol の値下げ前のメッセージは当時の単価で計算する
     if (!timestamp || timestamp < GPT_56_SOL_PRICE_CUT_AT) {
         for (const [key, price] of Object.entries(MODEL_PRICING_BEFORE_SOL_CUT)) {
+            if (m.startsWith(key)) return price;
+        }
+    }
+    // 2026-12-03 の確認より前のメッセージは、当時の単価（GPT-5.6 Sol の値下げ価格・GPT-OSS の旧単価）
+    if (!timestamp || timestamp < DEC_2026_PRICE_CHECK_AT) {
+        for (const [key, price] of Object.entries(MODEL_PRICING_BEFORE_DEC_2026_CHECK)) {
             if (m.startsWith(key)) return price;
         }
     }

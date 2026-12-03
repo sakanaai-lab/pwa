@@ -978,7 +978,7 @@ window.dbUtils = dbUtils;
             groq: 'openai/gpt-oss-safeguard-20b',
             deepseek: '',
             xai: 'grok-4.20-0309-reasoning, grok-4.20-0309-non-reasoning',
-            mistral: 'mistral-large-latest, mistral-small-latest, open-mistral-nemo',
+            mistral: 'mistral-large-latest, mistral-small-latest',
             zai: 'glm-4.6, glm-4.5-flash',
             openrouter: 'deepseek/deepseek-chat, anthropic/claude-opus-4.6, google/gemini-3.5-flash',
             bedrock: 'us.anthropic.claude-sonnet-4-6, us.anthropic.claude-opus-4-6-v1',

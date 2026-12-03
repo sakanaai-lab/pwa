@@ -1947,6 +1947,18 @@ ${relationship_context}`;
     // 後継へ自動で回される。後継の単価で課金されるので、設定も後継に揃える
     "gemini-3.7-flash": "gemini-3.8-flash",
     "gemini-3.5-flash": "gemini-3.6-flash",
+    // Claude Sonnet 4.5（Claude API では 2026-11-30 に提供終了。Bedrock の ID は別なので影響しない）
+    "claude-sonnet-4-5-20250929": "claude-sonnet-5-5",
+    "claude-sonnet-4-5": "claude-sonnet-5-5",
+    // xAI Grok Build 0.1（2026-11-19 に提供終了）。後継の案内は無いが、xAI はコードも含めて Grok 4.7 を勧めている
+    "grok-build-0.1": "grok-4.7",
+    // Groq（Compound は 2026-09-21、Qwen3.6 27B は 2026-09-14 に提供終了）。
+    // Compound は後継の案内が無いので Groq の既定（GPT-OSS 120B）へ。Qwen は案内どおり 3.8 27B へ
+    "groq/compound": "openai/gpt-oss-120b",
+    "groq/compound-mini": "openai/gpt-oss-120b",
+    "qwen/qwen3.6-27b": "qwen/qwen3.8-27b",
+    // Mistral Nemo（2026-07-31 に提供終了）。後継の案内が見当たらないので、同じ小型・安価の Small へ
+    "open-mistral-nemo": "mistral-small-latest",
     // Claude（Claude API）
     "claude-3-5-sonnet-20241022": "claude-sonnet-4-6",
     "claude-3-5-sonnet-20240620": "claude-sonnet-4-6",
@@ -1978,6 +1990,37 @@ ${relationship_context}`;
     "deepseek-reasoner": "deepseek-flash"
   };
   var SCHEDULED_RETIREMENTS = [
+    {
+      // Gemini 4 Argon（2026-12-01 告知）。2026-12-15 に提供終了し、以後のリクエストは
+      // Gemini 4 Carbon へ自動で回され、Carbon の単価で課金される
+      at: Date.UTC(2026, 11, 15),
+      models: {
+        "gemini-4-argon": "gemini-4-carbon"
+      }
+    },
+    {
+      // Mistral Codestral（2026-11-30 非推奨）。2026-12-31 に提供終了。後継の案内は無いので Mistral の既定へ
+      at: Date.UTC(2026, 11, 31),
+      models: {
+        "codestral-latest": "mistral-large-latest",
+        "codestral-2508": "mistral-large-latest"
+      }
+    },
+    {
+      // Claude Opus 4.5（2026-11-23 非推奨）。2027-01-22 に提供終了
+      at: Date.UTC(2027, 0, 22),
+      models: {
+        "claude-opus-4-5-20251101": "claude-opus-5-5",
+        "claude-opus-4-5": "claude-opus-5-5"
+      }
+    },
+    {
+      // Gemini 3.1 Flash-Lite。2027-05-07 に提供終了（後継は 3.5 Flash-Lite）
+      at: Date.UTC(2027, 4, 7),
+      models: {
+        "gemini-3.1-flash-lite": "gemini-3.5-flash-lite"
+      }
+    },
     {
       // 2026-11-02 告知（Gemini API の deprecations）。2026-12-01 に提供終了し、
       // 以後のリクエストは下の後継へ自動で回され、後継の単価で課金される。
@@ -2012,13 +2055,18 @@ ${relationship_context}`;
     },
     {
       // 2026-06-11 告知「GPT-5 and o3 model deprecations」。
-      // 別名の 'o3' / 'gpt-5' / 'gpt-5-mini' は告知に載っていないので入れていない（推測で入れない）
+      // 2026-12 時点の告知表で、別名の 'o3' / 'gpt-5' / 'gpt-5-mini' / 'gpt-5-nano' も載り、
+      // 後継が GPT-6.2 Sol / GPT-6.1 Terra / GPT-6 Luna に改められた
       at: Date.UTC(2026, 11, 11),
       models: {
-        "o3-2025-04-16": "gpt-5.6-sol",
-        "gpt-5-2025-08-07": "gpt-5.6-sol",
-        "gpt-5-mini-2025-08-07": "gpt-5.6-terra",
-        "gpt-5-nano-2025-08-07": "gpt-5.6-luna"
+        "o3": "gpt-6.2-sol",
+        "o3-2025-04-16": "gpt-6.2-sol",
+        "gpt-5": "gpt-6.2-sol",
+        "gpt-5-2025-08-07": "gpt-6.2-sol",
+        "gpt-5-mini": "gpt-6.1-terra",
+        "gpt-5-mini-2025-08-07": "gpt-6.1-terra",
+        "gpt-5-nano": "gpt-6-luna",
+        "gpt-5-nano-2025-08-07": "gpt-6-luna"
       }
     },
     {
@@ -2040,14 +2088,14 @@ ${relationship_context}`;
       // 2026-10-01 告知「GPT-5.3-Codex, GPT-5.1, GPT-5.4-Nano」
       at: Date.UTC(2027, 3, 1),
       models: {
-        "gpt-5.1": "gpt-6-sol",
-        "gpt-5.3-codex": "gpt-6-sol",
+        "gpt-5.1": "gpt-6.2-sol",
+        "gpt-5.3-codex": "gpt-6.2-sol",
         "gpt-5.4-nano": "gpt-6-luna"
       }
     }
   ];
   var ZAI_MODELS = [
-    { value: "glm-5.3-flash", label: "GLM-5.3 Flash (最新・安価)" },
+    { value: "glm-5.3-flash", label: "GLM-5.3 Flash (安価)" },
     { value: "glm-5.3", label: "GLM-5.3" },
     { value: "glm-5.2", label: "GLM-5.2" },
     { value: "glm-5.1", label: "GLM-5.1" },
@@ -2093,12 +2141,11 @@ ${relationship_context}`;
     { value: "gpt-6.1-terra", label: "GPT-6.1 Terra" },
     { value: "gpt-6-sol", label: "GPT-6 Sol" },
     { value: "gpt-6-luna", label: "GPT-6 Luna" },
-    { value: "gpt-4o", label: "GPT-4o (2027/1/14 終了)" },
-    { value: "gpt-4o-mini", label: "GPT-4o mini (2027/1/14 終了)" },
-    { value: "gpt-4.1", label: "GPT-4.1 (2027/1/14 終了)" },
-    { value: "gpt-4.1-mini", label: "GPT-4.1 mini (2027/1/14 終了)" },
-    { value: "o3", label: "o3", group: "推論モデル" },
-    { value: "o4-mini", label: "o4-mini (10/23 終了)", group: "推論モデル" }
+    { value: "gpt-4o", label: "GPT-4o" },
+    { value: "gpt-4o-mini", label: "GPT-4o mini" },
+    { value: "gpt-4.1", label: "GPT-4.1" },
+    { value: "gpt-4.1-mini", label: "GPT-4.1 mini" },
+    { value: "o3", label: "o3", group: "推論モデル" }
   ];
   var DEFAULT_OPENAI_MODEL = "gpt-6-luna";
   var ANTHROPIC_MODELS = [
@@ -2129,35 +2176,31 @@ ${relationship_context}`;
   var GROQ_MODELS = [
     { value: "openai/gpt-oss-120b", label: "GPT-OSS 120B" },
     { value: "openai/gpt-oss-20b", label: "GPT-OSS 20B (軽量/安価)" },
-    { value: "groq/compound", label: "Compound (ツール内蔵)" },
-    { value: "groq/compound-mini", label: "Compound Mini (ツール内蔵・軽量)" },
     { value: "llama-3.3-70b-versatile", label: "Llama 3.3 70B Versatile (廃止予定)" },
     { value: "llama-3.1-8b-instant", label: "Llama 3.1 8B Instant (廃止予定)" },
-    { value: "qwen/qwen3.6-27b", label: "Qwen3.6 27B", group: "プレビュー版" },
+    { value: "qwen/qwen3.8-27b", label: "Qwen3.8 27B", group: "プレビュー版" },
     { value: "minimaxai/minimax-m2.7", label: "MiniMax M2.7", group: "プレビュー版" }
   ];
   var DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
   var DEEPSEEK_MODELS = [
-    { value: "deepseek-flash", label: "DeepSeek V4.1 Flash (最新・安価)" },
+    { value: "deepseek-flash", label: "DeepSeek V4.1 Flash (安価)" },
     { value: "deepseek-v4-pro", label: "DeepSeek V4 Pro" },
     // 旧名。V4.1 Flash へ転送されるので 'deepseek-flash' と中身は同じになる
     { value: "deepseek-v4-flash", label: "DeepSeek V4 Flash (V4.1 Flash へ転送)" }
   ];
   var DEFAULT_DEEPSEEK_MODEL = "deepseek-flash";
   var XAI_MODELS = [
-    { value: "grok-4.7", label: "Grok 4.7 (最新・推奨)" },
+    { value: "grok-4.7", label: "Grok 4.7" },
     { value: "grok-4.6", label: "Grok 4.6" },
     { value: "grok-4.5", label: "Grok 4.5" },
-    { value: "grok-4.3", label: "Grok 4.3 (安価)" },
-    { value: "grok-build-0.1", label: "Grok Build 0.1 (コーディング向け)" }
+    { value: "grok-4.3", label: "Grok 4.3 (安価)" }
   ];
   var DEFAULT_XAI_MODEL = "grok-4.6";
   var MISTRAL_MODELS = [
     { value: "mistral-large-latest", label: "Mistral Large (latest)" },
     { value: "mistral-medium-latest", label: "Mistral Medium (latest)" },
     { value: "mistral-small-latest", label: "Mistral Small (latest)" },
-    { value: "codestral-latest", label: "Codestral (latest)" },
-    { value: "open-mistral-nemo", label: "Mistral Nemo" }
+    { value: "codestral-latest", label: "Codestral (latest)" }
   ];
   var DEFAULT_MISTRAL_MODEL = "mistral-large-latest";
   var SAKANA_MODELS = [
@@ -2171,8 +2214,9 @@ ${relationship_context}`;
   ];
   var DEFAULT_BAI_MODEL = "glm-5.3-flash";
   var META_MODELS = [
-    { value: "muse-spark-1.3", label: "Muse Spark 1.3 (最新・推奨)" },
-    { value: "muse-wonder-1.0", label: "Muse Wonder 1.0 (最上位・プレビュー)" },
+    { value: "muse-spark-1.3", label: "Muse Spark 1.3" },
+    { value: "muse-wonder-1.0", label: "Muse Wonder 1.0 (プレビュー)" },
+    { value: "muse-ember-1.0", label: "Muse Ember 1.0 (安価)" },
     { value: "muse-spark-1.2", label: "Muse Spark 1.2" },
     { value: "muse-spark-1.3-contributor", label: "Muse Spark 1.3 Contributor (安価・会話が学習に使われる)" },
     { value: "muse-spark-1.2-contributor", label: "Muse Spark 1.2 Contributor (安価・会話が学習に使われる)" }
@@ -2184,6 +2228,14 @@ ${relationship_context}`;
   ];
   var DEFAULT_SAKURAAI_MODEL = "llm-jp-3.1-8x13b-instruct4";
   var VERSION_HISTORY = {
+    "1.79": [
+      "Gemini 4 Argon は 12月15日に提供終了します。その日からは一覧に出なくなり、選んでいた場合は Gemini 4 Carbon（入力$4／出力$20）へ自動で切り替わります。",
+      "提供終了が決まっているモデルには、一覧に「12/15 終了」のような終了日を自動で表示するようにしました。終了日を過ぎると一覧から消え、後継へ切り替わります。",
+      "提供が終わったモデルを一覧から外し、選んでいた場合は後継へ切り替えるようにしました：Claude Sonnet 4.5（→ Sonnet 5.5）、Grok Build 0.1（→ Grok 4.7）、Groq の Compound（→ GPT-OSS 120B）と Qwen3.6 27B（→ Qwen3.8 27B）、Mistral Nemo（→ Mistral Small）。",
+      "これから終了するモデルにも備えました：Mistral Codestral（12/31）、Claude Opus 4.5（2027/1/22）、Gemini 3.1 Flash-Lite（2027/5/7）。OpenAI の o3・GPT-5 などの後継は、OpenAI の最新の案内に合わせて GPT-6.2 Sol などに改めました。",
+      "GPT-6.2 Astra／Sol の推論の強さで、xhigh と max も選べるようになりました。",
+      "Meta の Muse Ember 1.0（入力$0.10／出力$0.50）を追加しました。料金表に GLM-5.4、GLM-5.3 FlashX、Qwen3.8 27B、Mistral Large 4 を足し、GPT-5.6 Sol（値下げ価格が終了）と Groq の GPT-OSS（値上がり）の単価を新しくしました。"
+    ],
     "1.78": [
       "Gemini 4 Neon に対応しました。Carbon と Hydrogen の間の位置づけの新しいモデルで、入力$3／出力$15（無料枠では使えません）。思考の深さは low / medium / high / xhigh から選べます。",
       "GPT-6.2 Astra と GPT-6.2 Sol に対応しました。Astra は入力$8／出力$40（GPT-6 Astra より2割安）、Sol は入力$2／出力$10 です。推論の強さは low / medium / high から選べます。",
@@ -2892,6 +2944,13 @@ Reason: [NGの場合の理由]`,
     return null;
   }
   __name(getRetirementSuccessor, "getRetirementSuccessor");
+  function getScheduledRetirementAt(model, scheduled = SCHEDULED_RETIREMENTS) {
+    for (const { at, models } of scheduled) {
+      if (models[model]) return at;
+    }
+    return null;
+  }
+  __name(getScheduledRetirementAt, "getScheduledRetirementAt");
   function filterLiveModels(list, now, tables) {
     return list.filter((m) => getRetirementSuccessor(m.value, now, tables) === null);
   }
@@ -3044,14 +3103,18 @@ Reason: [NGの場合の理由]`,
     // Groq — https://console.groq.com/docs/models
     // 'openai/gpt-oss-120b' はベンダー接頭辞が外れて 'gpt-oss-120b' になる。
     // キャッシュ割引の記載が無いので cr は入力と同額にしてある。
-    // Compound（groq/compound・compound-mini）は内部で複数モデルを使う仕組みで
-    // 単体の単価表記が無く、Llama 3.3 70B / 3.1 8B と MiniMax M2.7 は
-    // Enterprise（要問い合わせ）扱いのため、いずれも載せていない。
-    "gpt-oss-120b": { in: 0.15, out: 0.6, cr: 0.15 },
-    "gpt-oss-20b": { in: 0.075, out: 0.3, cr: 0.075 },
+    // Llama 3.3 70B / 3.1 8B と MiniMax M2.7 は Enterprise（要問い合わせ）扱いのため載せていない
+    // （Compound は 2026-09-21 に提供終了）。
+    // GPT-OSS は 2026-12-03 に確かめた時点で値上がりしていた（改定日の告知は見当たらない）。
+    // それより前のメッセージは MODEL_PRICING_BEFORE_DEC_2026_CHECK の旧単価で計算する。
+    "gpt-oss-120b": { in: 0.33, out: 0.71, cr: 0.33 },
+    "gpt-oss-20b": { in: 0.17, out: 0.36, cr: 0.17 },
+    "qwen3-8-27b": { in: 0.8, out: 4, cr: 0.8 },
     "qwen3-6-27b": { in: 0.6, out: 3, cr: 0.6 },
     // Mistral — https://mistral.ai/pricing/api
     // '-latest' が付くので前方一致で引く。open-mistral-nemo は料金表から消えたため無し。
+    // Mistral Large 4（v26.10）。'mistral-large-latest' がこれを指すかは未確認なので、明示した ID だけに当てる
+    "mistral-large-4": { in: 0.7, out: 2.1, cr: 0.07 },
     "mistral-large": { in: 0.5, out: 1.5, cr: 0.5 },
     "mistral-medium": { in: 1.5, out: 7.5, cr: 1.5 },
     "mistral-small": { in: 0.15, out: 0.6, cr: 0.15 },
@@ -3063,6 +3126,10 @@ Reason: [NGの場合の理由]`,
     // Flash 系（4.7 / 4.5 / 4.6V）は入出力とも無料。
     // 前方一致なので、長いキーを先に置くこと（'glm-5-3-flash' は 'glm-5-3' より前、
     // 'glm-4-7-flashx' は 'glm-4-7-flash' より前、'glm-5-1' 等は 'glm-5' より前）。
+    "glm-5-4": { in: 1.4, out: 4.4, cr: 0.26 },
+    // 料金表の「Latest Models」に掲載（2026-12-03 確認）
+    "glm-5-3-flashx": { in: 0.37, out: 1.25, cr: 0.075 },
+    // 'glm-5-3-flash' より前に置くこと
     "glm-5-3-flash": { in: 0.15, out: 0.5, cr: 0.03 },
     // 2026-09-09 に50%割引が終了
     "glm-5-3": { in: 1.4, out: 4.4, cr: 0.26 },
@@ -3085,6 +3152,8 @@ Reason: [NGの場合の理由]`,
     "muse-spark-1-2-contributor": { in: 0.1, out: 0.2, cr: 2e-3 },
     "muse-wonder-1-0": { in: 4, out: 20, cr: 0.2 },
     "muse-spark-1-3": { in: 1.25, out: 4.25, cr: 0.15 },
+    // Muse Ember 1.0。入力が 200K トークンを超えると、リクエスト全体が上位段の単価になる
+    "muse-ember-1-0": { in: 0.1, out: 0.5, cr: 4e-3, longCtx: { threshold: 2e5, in: 0.3, out: 1.5, cr: 0.012 } },
     "muse-spark-1-2": { in: 1.25, out: 4.25, cr: 0.15 },
     "muse-spark-1-1": { in: 1.25, out: 4.25, cr: 0.15 },
     // Qwen — https://www.qwencloud.com/models/qwen3.8-flash
@@ -3105,8 +3174,8 @@ Reason: [NGの場合の理由]`,
     "gpt-6-1-terra": { in: 1, out: 5, cr: 0.05, longCtx: { threshold: 272e3, in: 2, out: 7.5, cr: 0.1 } },
     "gpt-6-sol": { in: 2, out: 10, cr: 0.2, longCtx: { threshold: 272e3, in: 4, out: 15, cr: 0.4 } },
     "gpt-6-luna": { in: 0.1, out: 0.5, cr: 0.01, longCtx: { threshold: 272e3, in: 0.2, out: 0.75, cr: 0.02 } },
-    "gpt-5-6-sol": { in: 4, out: 20, cr: 0.4 },
-    // 2026-08-21 値下げ（少なくとも11/21まで）
+    "gpt-5-6-sol": { in: 5, out: 30, cr: 0.5 },
+    // 値下げ（2026-08-21〜）は終わり、元の単価に戻った
     "gpt-5-6-terra": { in: 2, out: 12, cr: 0.2 },
     "gpt-5-6-luna": { in: 0.2, out: 1.2, cr: 0.02 },
     "gpt-5-5-pro": { in: 30, out: 180, cr: 30 },
@@ -3167,6 +3236,12 @@ Reason: [NGの場合の理由]`,
   var MODEL_PRICING_BEFORE_SOL_CUT = {
     "gpt-5-6-sol": { in: 5, out: 30, cr: 0.5 }
   };
+  var DEC_2026_PRICE_CHECK_AT = Date.UTC(2026, 11, 3, 0, 0, 0);
+  var MODEL_PRICING_BEFORE_DEC_2026_CHECK = {
+    "gpt-5-6-sol": { in: 4, out: 20, cr: 0.4 },
+    "gpt-oss-120b": { in: 0.15, out: 0.6, cr: 0.15 },
+    "gpt-oss-20b": { in: 0.075, out: 0.3, cr: 0.075 }
+  };
   var GEMINI_FLASH_PROMO_END_AT = Date.UTC(2027, 0, 1, 0, 0, 0);
   var MODEL_PRICING_GEMINI_FLASH_PROMO = {
     "gemini-3-8-flash": { in: 0.75, out: 3.75, cr: 0.075 },
@@ -3202,6 +3277,11 @@ Reason: [NGの場合の理由]`,
     }
     if (!timestamp || timestamp < GPT_56_SOL_PRICE_CUT_AT) {
       for (const [key, price] of Object.entries(MODEL_PRICING_BEFORE_SOL_CUT)) {
+        if (m.startsWith(key)) return price;
+      }
+    }
+    if (!timestamp || timestamp < DEC_2026_PRICE_CHECK_AT) {
+      for (const [key, price] of Object.entries(MODEL_PRICING_BEFORE_DEC_2026_CHECK)) {
         if (m.startsWith(key)) return price;
       }
     }
@@ -3366,7 +3446,9 @@ Reason: [NGの場合の理由]`,
     ["gpt-6-sol", ["none", "low", "medium", "high", "xhigh", "max"]],
     ["gpt-6-1-sol", ["low", "medium", "high", "xhigh", "max"]],
     ["gpt-6-1-terra", ["none", "low", "medium", "high", "xhigh", "max"]],
-    ["gpt-6-astra", ["low", "medium", "high", "xhigh", "max"]]
+    ["gpt-6-astra", ["low", "medium", "high", "xhigh", "max"]],
+    ["gpt-6-2-astra", ["low", "medium", "high", "xhigh", "max"]],
+    ["gpt-6-2-sol", ["low", "medium", "high", "xhigh", "max"]]
   ];
   function getOpenAIReasoningLevels(model) {
     if (!openaiIsReasoningModel(model)) return null;
@@ -6365,9 +6447,21 @@ ${error.message}`);
     return `${promoLastDay(promo.endAt)} まで${promo.note}`;
   }
   __name(promoNote, "promoNote");
+  function retirementNote(model, now) {
+    const at = getScheduledRetirementAt(model);
+    if (at === null || now >= at) return null;
+    const d = new Date(at);
+    const md = `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+    const sameYear = d.getUTCFullYear() === new Date(now).getUTCFullYear();
+    return `${sameYear ? md : `${d.getUTCFullYear()}/${md}`} 終了`;
+  }
+  __name(retirementNote, "retirementNote");
   function modelDisplayLabel(entry, now) {
-    const note = promoNote(entry.value, now);
-    return note ? `${entry.label} (${note})` : entry.label;
+    const notes = [promoNote(entry.value, now), retirementNote(entry.value, now)].filter(Boolean);
+    if (!notes.length) return entry.label;
+    const m = /^(.*)\(([^()]*)\)$/.exec(entry.label);
+    if (m) return `${m[1]}(${m[2]}・${notes.join("・")})`;
+    return `${entry.label} (${notes.join("・")})`;
   }
   __name(modelDisplayLabel, "modelDisplayLabel");
 
@@ -17184,7 +17278,7 @@ ${pageText}
         groq: "openai/gpt-oss-safeguard-20b",
         deepseek: "",
         xai: "grok-4.20-0309-reasoning, grok-4.20-0309-non-reasoning",
-        mistral: "mistral-large-latest, mistral-small-latest, open-mistral-nemo",
+        mistral: "mistral-large-latest, mistral-small-latest",
         zai: "glm-4.6, glm-4.5-flash",
         openrouter: "deepseek/deepseek-chat, anthropic/claude-opus-4.6, google/gemini-3.5-flash",
         bedrock: "us.anthropic.claude-sonnet-4-6, us.anthropic.claude-opus-4-6-v1",
