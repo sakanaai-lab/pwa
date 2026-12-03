@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { MODEL_PROMOS, promoLastDay, promoNote, modelDisplayLabel } from '../src/utils/model-label.js';
+import { MODEL_PROMOS, promoLastDay, promoNote, modelDisplayLabel, retirementNote } from '../src/utils/model-label.js';
 import { getPricing, GEMINI_FLASH_PROMO_END_AT, GEMINI_ARGON_INTRO_END_AT } from '../src/utils/pricing.js';
 import { GEMINI_MODELS } from '../src/constants.js';
 
@@ -61,5 +61,33 @@ describe('モデル選択の配線', () => {
         expect(src).toContain("import { modelDisplayLabel } from '../utils/model-label.js';");
         expect(src).not.toContain('option.textContent = model.label;');
         expect(src.match(/option\.textContent = modelDisplayLabel\(model, labelNow\);/g)).toHaveLength(2);
+    });
+});
+
+describe('retirementNote（終了日の自動表示）', () => {
+    it('終了が決まっているモデルには終了日を添える（今年は M/D、年が違えば年も）', () => {
+        const now = Date.UTC(2026, 11, 3);
+        expect(retirementNote('gemini-4-argon', now)).toBe('12/15 終了');
+        expect(retirementNote('gpt-4o', now)).toBe('2027/1/14 終了');
+        expect(retirementNote('gemini-3.5-flash-lite', now)).toBeNull();
+    });
+
+    it('終了日を過ぎたら付けない（一覧から消えるため）', () => {
+        expect(retirementNote('gemini-4-argon', Date.UTC(2026, 11, 15))).toBeNull();
+    });
+
+    it('割引と終了日は「・」でつなぐ', () => {
+        // Argon の割引は 11/30 で終わっているので、今は終了日だけ
+        expect(modelDisplayLabel({ value: 'gemini-4-argon', label: 'gemini-4-argon' }, Date.UTC(2026, 11, 3))).toBe('gemini-4-argon (12/15 終了)');
+        // 割引期間中なら両方
+        expect(modelDisplayLabel({ value: 'gemini-4-argon', label: 'gemini-4-argon' }, Date.UTC(2026, 10, 20))).toBe('gemini-4-argon (11/30 まで半額・12/15 終了)');
+    });
+
+    it('表示名がもともと括弧で終わるなら、その中に足して二重にしない', () => {
+        const now = Date.UTC(2026, 11, 3);
+        expect(modelDisplayLabel({ value: 'gemini-3.1-flash-lite', label: 'gemini-3.1-flash-lite (軽量・安価)' }, now))
+            .toBe('gemini-3.1-flash-lite (軽量・安価・2027/5/7 終了)');
+        expect(modelDisplayLabel({ value: 'codestral-latest', label: 'Codestral (latest)' }, now))
+            .toBe('Codestral (latest・12/31 終了)');
     });
 });

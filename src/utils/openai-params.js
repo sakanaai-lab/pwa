@@ -36,6 +36,8 @@ const REASONING_LEVELS_BY_MODEL = [
     ['gpt-6-1-sol', ['low', 'medium', 'high', 'xhigh', 'max']],
     ['gpt-6-1-terra', ['none', 'low', 'medium', 'high', 'xhigh', 'max']],
     ['gpt-6-astra', ['low', 'medium', 'high', 'xhigh', 'max']],
+    ['gpt-6-2-astra', ['low', 'medium', 'high', 'xhigh', 'max']],
+    ['gpt-6-2-sol',   ['low', 'medium', 'high', 'xhigh', 'max']],
 ];
 
 /**
@@ -52,9 +54,8 @@ export function getOpenAIReasoningLevels(model) {
     return hit ? hit[1] : ['low', 'medium', 'high'];
 }
 
-// GPT-6.2 Astra / Sol（2026-11-17）は、モデルのページに選べる値が載っていない。
-// 「none は拒否する」とだけ書かれているので、表に載せずに共通の low / medium / high に任せる
-// （'gpt-6-2-sol' は前方一致で 'gpt-6-sol' に当たらない）。
+// GPT-6.2 Astra / Sol（2026-11-17）は、モデルのページで low〜max が選べると分かった（none は拒否）。
+// 'gpt-6-2-sol' は前方一致で 'gpt-6-sol' に当たらない。
 
 /**
  * Chat Completions でツール（Function Calling）を送ってよいか。

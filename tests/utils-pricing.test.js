@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getPricing, isDeepSeekPeak, normalizeModelName, DEEPSEEK_V4_PRICE_CHANGE_AT, GEMINI_FLASH_PROMO_END_AT, GEMINI_ARGON_INTRO_END_AT, DEEPSEEK_WEEKEND_OFFPEAK_AT, GPT_56_SOL_PRICE_CUT_AT, DEEPSEEK_V41_FLASH_AT, GLM_53_FLASH_PROMO_END_AT } from '../src/utils/pricing.js';
+import { DEC_2026_PRICE_CHECK_AT, getPricing, isDeepSeekPeak, normalizeModelName, DEEPSEEK_V4_PRICE_CHANGE_AT, GEMINI_FLASH_PROMO_END_AT, GEMINI_ARGON_INTRO_END_AT, DEEPSEEK_WEEKEND_OFFPEAK_AT, GPT_56_SOL_PRICE_CUT_AT, DEEPSEEK_V41_FLASH_AT, GLM_53_FLASH_PROMO_END_AT } from '../src/utils/pricing.js';
 
 const BEFORE = DEEPSEEK_V4_PRICE_CHANGE_AT - 1;
 const AFTER = DEEPSEEK_V4_PRICE_CHANGE_AT;
@@ -513,6 +513,29 @@ describe('getPricing — 2026-10 の新モデル', () => {
         expect(getPricing('gemini-4-carbon', GEMINI_ARGON_INTRO_END_AT).longCtx).toBeUndefined();
         // Argon と Carbon が互いに前方一致で当たらない
         expect(getPricing('gemini-4-carbon', NOV)).not.toBe(getPricing('gemini-4-argon', NOV));
+    });
+
+    it('2026-12-03 の確認で変わった単価（GPT-5.6 Sol・Groq GPT-OSS）は、それより前を旧単価で計算する', () => {
+        expect(DEC_2026_PRICE_CHECK_AT).toBe(Date.UTC(2026, 11, 3));
+        expect(getPricing('gpt-5.6-sol', DEC_2026_PRICE_CHECK_AT - 1)).toMatchObject({ in: 4, out: 20, cr: 0.40 });
+        expect(getPricing('gpt-5.6-sol', DEC_2026_PRICE_CHECK_AT)).toMatchObject({ in: 5, out: 30, cr: 0.50 });
+        expect(getPricing('openai/gpt-oss-120b', DEC_2026_PRICE_CHECK_AT - 1)).toMatchObject({ in: 0.15, out: 0.60 });
+        expect(getPricing('openai/gpt-oss-120b', DEC_2026_PRICE_CHECK_AT)).toMatchObject({ in: 0.33, out: 0.71 });
+        expect(getPricing('openai/gpt-oss-20b', DEC_2026_PRICE_CHECK_AT)).toMatchObject({ in: 0.17, out: 0.36 });
+    });
+
+    it('12月に足したモデル（Muse Ember・GLM-5.4・GLM-5.3 FlashX・Qwen3.8 27B・Mistral Large 4）', () => {
+        const DEC = Date.UTC(2026, 11, 3);
+        expect(getPricing('muse-ember-1.0', DEC)).toMatchObject({ in: 0.10, out: 0.50, cr: 0.004 });
+        expect(getPricing('muse-ember-1.0', DEC).longCtx).toMatchObject({ threshold: 200_000, in: 0.30, out: 1.50, cr: 0.012 });
+        expect(getPricing('glm-5.4', DEC)).toMatchObject({ in: 1.40, out: 4.40, cr: 0.26 });
+        // 'glm-5-3-flash' に先に当たっていない
+        expect(getPricing('glm-5.3-flashx', DEC)).toMatchObject({ in: 0.37, out: 1.25, cr: 0.075 });
+        expect(getPricing('glm-5.3-flash', DEC)).toMatchObject({ in: 0.15, out: 0.50, cr: 0.03 });
+        expect(getPricing('qwen/qwen3.8-27b', DEC)).toMatchObject({ in: 0.80, out: 4 });
+        expect(getPricing('mistral-large-4-0', DEC)).toMatchObject({ in: 0.70, out: 2.10, cr: 0.07 });
+        // '-latest' は Large 4 を指すか未確認なので、従来の単価のまま
+        expect(getPricing('mistral-large-latest', DEC)).toMatchObject({ in: 0.50, out: 1.50 });
     });
 
     it('Gemini 4 Neon は導入価格なし・長コンテキスト段なし', () => {

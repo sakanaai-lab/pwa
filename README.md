@@ -546,6 +546,7 @@ AIの発言を音声で読み上げ、wavとして保存もできます。Google
 
 | 日付 | 内容 |
 |---|---|
+| **2026-12-03** | **12月のモデル更新**：Gemini 4 Argon の 12/15 提供終了に備え、終了後は Gemini 4 Carbon へ自動で切り替え。提供終了が決まっているモデルに終了日を自動で表示。提供が終わった Claude Sonnet 4.5・Grok Build 0.1・Groq Compound／Qwen3.6 27B・Mistral Nemo を一覧から外して後継へ切り替え。Muse Ember 1.0 を追加し、GPT-6.2 の推論の強さに xhigh／max を追加。GPT-5.6 Sol と Groq GPT-OSS の単価を更新 |
 | **2026-11-19** | **Gemini 4 Neon・GPT-6.2・Claude Fable 5.2 に対応**：Gemini 4 Neon（入力$3／出力$15。無料枠なし）、GPT-6.2 Astra（入力$8／出力$40）、GPT-6.2 Sol（入力$2／出力$10）を料金表とモデル一覧に追加。GPT-6.2 はこのアプリの送り方では Function Calling が使えないため、関数を付けずに送ります。Claude Fable 5.2（入力$8／出力$40、キャッシュ読み込み$0.20）も追加。「Function Calling を強制」で Claude の新しいモデルがエラーになることがあったのも修正 |
 | **2026-11-13** | **Gemini 4 Hydrogen に対応**：料金表とモデル一覧に追加（入力$1.50／出力$7.50、キャッシュ読み込み$0.075。無料枠あり）。思考の深さに xhigh を追加。Gemini 2.5 Pro／2.5 Flash は 12月1日の提供終了に合わせて一覧から外れ、後継へ自動で切り替わります |
 | **2026-11-12** | **Gemini 4 Carbon で関数を使うと止まる不具合を修正**：Function Calling（メモリの保存など）を使った会話で、「Role 'tool' is not supported」のエラーになっていたのを直しました |
