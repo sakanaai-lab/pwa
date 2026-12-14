@@ -1991,6 +1991,16 @@ ${relationship_context}`;
   };
   var SCHEDULED_RETIREMENTS = [
     {
+      // Meta の Contributor 版（会話を学習に使ってよい代わりに安い区分）は
+      // 2026-12-16 8:00（太平洋時間）に Model API から外れ、リクエストは失敗する。
+      // 後継の案内は無いので、同じモデルの通常版へ（単価は上がる）
+      at: Date.UTC(2026, 11, 16, 16, 0),
+      models: {
+        "muse-spark-1.3-contributor": "muse-spark-1.3",
+        "muse-spark-1.2-contributor": "muse-spark-1.2"
+      }
+    },
+    {
       // Gemini 4 Argon（2026-12-01 告知）。2026-12-15 に提供終了し、以後のリクエストは
       // Gemini 4 Carbon へ自動で回され、Carbon の単価で課金される
       at: Date.UTC(2026, 11, 15),
@@ -2134,6 +2144,7 @@ ${relationship_context}`;
   var DEFAULT_BEDROCK_MODEL = "jp.anthropic.claude-sonnet-4-5-20250929-v1:0";
   var DEFAULT_BEDROCK_REGION = "us-east-1";
   var OPENAI_MODELS = [
+    { value: "gpt-6.3-astra", label: "GPT-6.3 Astra" },
     { value: "gpt-6.2-astra", label: "GPT-6.2 Astra" },
     { value: "gpt-6.2-sol", label: "GPT-6.2 Sol" },
     { value: "gpt-6-astra", label: "GPT-6 Astra" },
@@ -2216,6 +2227,7 @@ ${relationship_context}`;
   var META_MODELS = [
     { value: "muse-spark-1.3", label: "Muse Spark 1.3" },
     { value: "muse-wonder-1.0", label: "Muse Wonder 1.0 (プレビュー)" },
+    { value: "muse-ember-1.1", label: "Muse Ember 1.1 (安価)" },
     { value: "muse-ember-1.0", label: "Muse Ember 1.0 (安価)" },
     { value: "muse-spark-1.2", label: "Muse Spark 1.2" },
     { value: "muse-spark-1.3-contributor", label: "Muse Spark 1.3 Contributor (安価・会話が学習に使われる)" },
@@ -2228,6 +2240,11 @@ ${relationship_context}`;
   ];
   var DEFAULT_SAKURAAI_MODEL = "llm-jp-3.1-8x13b-instruct4";
   var VERSION_HISTORY = {
+    "1.80": [
+      "GPT-6.3 Astra に対応しました。入力$8／出力$40（GPT-6.2 Astra と同じ値段）で、推論の強さは low〜max から選べます。GPT-6.2 と同じく、このアプリの送り方では Function Calling（関数）を使わずに送ります。",
+      "Meta の Muse Ember 1.1（入力$0.07／出力$0.35）を追加しました。12月15日（太平洋時間）までは無料で、推定コストも無料期間は 0 円で計算します。",
+      "Meta の Contributor 版（Muse Spark 1.3／1.2 Contributor）は 12月16日に提供終了します。その日からは一覧に出なくなり、選んでいた場合は同じモデルの通常版へ切り替わります。通常版は値段が上がる（入力$0.10 → $1.25）ので、安さを重視するなら Muse Ember 1.1 も検討してください。"
+    ],
     "1.79": [
       "Gemini 4 Argon は 12月15日に提供終了します。その日からは一覧に出なくなり、選んでいた場合は Gemini 4 Carbon（入力$4／出力$20）へ自動で切り替わります。",
       "提供終了が決まっているモデルには、一覧に「12/15 終了」のような終了日を自動で表示するようにしました。終了日を過ぎると一覧から消え、後継へ切り替わります。",
@@ -3152,6 +3169,8 @@ Reason: [NGの場合の理由]`,
     "muse-spark-1-2-contributor": { in: 0.1, out: 0.2, cr: 2e-3 },
     "muse-wonder-1-0": { in: 4, out: 20, cr: 0.2 },
     "muse-spark-1-3": { in: 1.25, out: 4.25, cr: 0.15 },
+    // Muse Ember 1.1。長コンテキストの別単価は無い。2026-12-15 までの無料期間は MODEL_PRICING_META_EMBER_FREE
+    "muse-ember-1-1": { in: 0.07, out: 0.35, cr: 2e-3 },
     // Muse Ember 1.0。入力が 200K トークンを超えると、リクエスト全体が上位段の単価になる
     "muse-ember-1-0": { in: 0.1, out: 0.5, cr: 4e-3, longCtx: { threshold: 2e5, in: 0.3, out: 1.5, cr: 0.012 } },
     "muse-spark-1-2": { in: 1.25, out: 4.25, cr: 0.15 },
@@ -3166,6 +3185,8 @@ Reason: [NGの場合の理由]`,
     // GPT-6.1 Sol（2026-09-29）は 6 Sol と同額だがキャッシュヒットが半額。
     // GPT-6.2 Astra / Sol（2026-11-17）。272K 超は入力・キャッシュ2倍、出力1.5倍。
     // 'gpt-6-2-*' と 'gpt-6-*' は前方一致で互いに当たらない（'gpt-6-2-sol' は 'gpt-6-sol' で始まらない）
+    // GPT-6.3 Astra（2026-12-11）。6.2 Astra と同額
+    "gpt-6-3-astra": { in: 8, out: 40, cr: 0.4, longCtx: { threshold: 272e3, in: 16, out: 60, cr: 0.8 } },
     "gpt-6-2-astra": { in: 8, out: 40, cr: 0.4, longCtx: { threshold: 272e3, in: 16, out: 60, cr: 0.8 } },
     "gpt-6-2-sol": { in: 2, out: 10, cr: 0.1, longCtx: { threshold: 272e3, in: 4, out: 15, cr: 0.2 } },
     "gpt-6-astra": { in: 10, out: 50, cr: 1, longCtx: { threshold: 272e3, in: 20, out: 75, cr: 2 } },
@@ -3253,6 +3274,10 @@ Reason: [NGの場合の理由]`,
     "gemini-4-carbon": { in: 2, out: 10, cr: 0.1 },
     "gemini-4-argon": { in: 2, out: 10, cr: 0.1 }
   };
+  var META_EMBER_FREE_END_AT = Date.UTC(2026, 11, 16, 8, 0, 0);
+  var MODEL_PRICING_META_EMBER_FREE = {
+    "muse-ember-1-1": { in: 0, out: 0, cr: 0 }
+  };
   var DEEPSEEK_V41_FLASH_AT = Date.UTC(2026, 8, 10, 0, 0, 0);
   var MODEL_PRICING_BEFORE_V41_FLASH = {
     "deepseek-v4-flash": { in: 0.22, out: 0.66, cw5m: 0.22, cw1h: 0.22, cr: 7e-3, peakMul: 2 }
@@ -3297,6 +3322,11 @@ Reason: [NGの場合の理由]`,
     }
     if (!timestamp || timestamp < GEMINI_FLASH_PROMO_END_AT) {
       for (const [key, price] of Object.entries(MODEL_PRICING_GEMINI_FLASH_PROMO)) {
+        if (m.startsWith(key)) return price;
+      }
+    }
+    if (!timestamp || timestamp < META_EMBER_FREE_END_AT) {
+      for (const [key, price] of Object.entries(MODEL_PRICING_META_EMBER_FREE)) {
         if (m.startsWith(key)) return price;
       }
     }
@@ -3447,6 +3477,7 @@ Reason: [NGの場合の理由]`,
     ["gpt-6-1-sol", ["low", "medium", "high", "xhigh", "max"]],
     ["gpt-6-1-terra", ["none", "low", "medium", "high", "xhigh", "max"]],
     ["gpt-6-astra", ["low", "medium", "high", "xhigh", "max"]],
+    ["gpt-6-3-astra", ["low", "medium", "high", "xhigh", "max"]],
     ["gpt-6-2-astra", ["low", "medium", "high", "xhigh", "max"]],
     ["gpt-6-2-sol", ["low", "medium", "high", "xhigh", "max"]]
   ];
@@ -3459,7 +3490,7 @@ Reason: [NGの場合の理由]`,
   __name(getOpenAIReasoningLevels, "getOpenAIReasoningLevels");
   function openaiChatSupportsTools(model) {
     const m = normalizeModelName(model);
-    return !m.startsWith("gpt-6-2");
+    return !m.startsWith("gpt-6-2") && !m.startsWith("gpt-6-3");
   }
   __name(openaiChatSupportsTools, "openaiChatSupportsTools");
   function openaiSupportsReasoningNone(model) {

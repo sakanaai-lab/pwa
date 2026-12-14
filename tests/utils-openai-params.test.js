@@ -177,3 +177,15 @@ describe('GPT-6.2 Astra / Sol', () => {
         expect(api).toContain('if (chatToolsAllowed && tools && tools.length > 0) {');
     });
 });
+
+describe('GPT-6.3 Astra', () => {
+    it('推論の強さは low〜max（none は出さない）・推論モデル扱い', () => {
+        expect(openaiIsReasoningModel('gpt-6.3-astra')).toBe(true);
+        expect(getOpenAIReasoningLevels('gpt-6.3-astra')).toEqual(['low', 'medium', 'high', 'xhigh', 'max']);
+        expect(resolveOpenAIReasoningEffort('gpt-6.3-astra', 'none')).toBeNull();
+    });
+
+    it('Chat Completions ではツールを送らない（6.2 と同じ扱い）', () => {
+        expect(openaiChatSupportsTools('gpt-6.3-astra')).toBe(false);
+    });
+});

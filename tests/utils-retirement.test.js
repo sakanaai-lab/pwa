@@ -54,6 +54,12 @@ describe('getRetirementSuccessor', () => {
         expect(getRetirementSuccessor('gemini-4-argon', Date.UTC(2026, 11, 15))).toBe('gemini-4-carbon');
     });
 
+    it('Meta の Contributor 版は 12/16 8:00（太平洋時間）から通常版へ', () => {
+        expect(getRetirementSuccessor('muse-spark-1.3-contributor', Date.UTC(2026, 11, 16, 15, 59))).toBeNull();
+        expect(getRetirementSuccessor('muse-spark-1.3-contributor', Date.UTC(2026, 11, 16, 16, 0))).toBe('muse-spark-1.3');
+        expect(getRetirementSuccessor('muse-spark-1.2-contributor', Date.UTC(2026, 11, 16, 16, 0))).toBe('muse-spark-1.2');
+    });
+
     it('提供が終わったモデルは今すぐ後継へ', () => {
         const now = Date.UTC(2026, 11, 3);
         expect(getRetirementSuccessor('claude-sonnet-4-5-20250929', now)).toBe('claude-sonnet-5-5');
