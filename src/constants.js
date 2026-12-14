@@ -132,6 +132,16 @@ export const RETIRED_MODEL_MAP = {
 // OpenAI — https://developers.openai.com/api/docs/deprecations
 export const SCHEDULED_RETIREMENTS = [
     {
+        // Meta の Contributor 版（会話を学習に使ってよい代わりに安い区分）は
+        // 2026-12-16 8:00（太平洋時間）に Model API から外れ、リクエストは失敗する。
+        // 後継の案内は無いので、同じモデルの通常版へ（単価は上がる）
+        at: Date.UTC(2026, 11, 16, 16, 0),
+        models: {
+            'muse-spark-1.3-contributor': 'muse-spark-1.3',
+            'muse-spark-1.2-contributor': 'muse-spark-1.2',
+        },
+    },
+    {
         // Gemini 4 Argon（2026-12-01 告知）。2026-12-15 に提供終了し、以後のリクエストは
         // Gemini 4 Carbon へ自動で回され、Carbon の単価で課金される
         at: Date.UTC(2026, 11, 15),
@@ -283,6 +293,7 @@ export const DEFAULT_BEDROCK_MODEL = 'jp.anthropic.claude-sonnet-4-5-20250929-v1
 export const DEFAULT_BEDROCK_REGION = 'us-east-1';
 
 export const OPENAI_MODELS = [
+    { value: 'gpt-6.3-astra', label: 'GPT-6.3 Astra' },
     { value: 'gpt-6.2-astra', label: 'GPT-6.2 Astra' },
     { value: 'gpt-6.2-sol', label: 'GPT-6.2 Sol' },
     { value: 'gpt-6-astra', label: 'GPT-6 Astra' },
@@ -395,6 +406,7 @@ export const DEFAULT_BAI_MODEL = 'glm-5.3-flash';
 export const META_MODELS = [
     { value: 'muse-spark-1.3', label: 'Muse Spark 1.3' },
     { value: 'muse-wonder-1.0', label: 'Muse Wonder 1.0 (プレビュー)' },
+    { value: 'muse-ember-1.1', label: 'Muse Ember 1.1 (安価)' },
     { value: 'muse-ember-1.0', label: 'Muse Ember 1.0 (安価)' },
     { value: 'muse-spark-1.2', label: 'Muse Spark 1.2' },
     { value: 'muse-spark-1.3-contributor', label: 'Muse Spark 1.3 Contributor (安価・会話が学習に使われる)' },
@@ -414,6 +426,11 @@ export const SAKURAAI_MODELS = [
 export const DEFAULT_SAKURAAI_MODEL = 'llm-jp-3.1-8x13b-instruct4';
 
 export const VERSION_HISTORY = {
+    '1.80': [
+        'GPT-6.3 Astra に対応しました。入力$8／出力$40（GPT-6.2 Astra と同じ値段）で、推論の強さは low〜max から選べます。GPT-6.2 と同じく、このアプリの送り方では Function Calling（関数）を使わずに送ります。',
+        'Meta の Muse Ember 1.1（入力$0.07／出力$0.35）を追加しました。12月15日（太平洋時間）までは無料で、推定コストも無料期間は 0 円で計算します。',
+        'Meta の Contributor 版（Muse Spark 1.3／1.2 Contributor）は 12月16日に提供終了します。その日からは一覧に出なくなり、選んでいた場合は同じモデルの通常版へ切り替わります。通常版は値段が上がる（入力$0.10 → $1.25）ので、安さを重視するなら Muse Ember 1.1 も検討してください。',
+    ],
     '1.79': [
         'Gemini 4 Argon は 12月15日に提供終了します。その日からは一覧に出なくなり、選んでいた場合は Gemini 4 Carbon（入力$4／出力$20）へ自動で切り替わります。',
         '提供終了が決まっているモデルには、一覧に「12/15 終了」のような終了日を自動で表示するようにしました。終了日を過ぎると一覧から消え、後継へ切り替わります。',

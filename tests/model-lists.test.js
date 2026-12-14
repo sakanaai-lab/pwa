@@ -160,6 +160,7 @@ describe('新しく追加したモデルに料金がある', () => {
         ['GEMINI_MODELS', GEMINI_MODELS, 'gemini-4-hydrogen'],
         ['GEMINI_MODELS', GEMINI_MODELS, 'gemini-4-neon'],
         ['OPENAI_MODELS', OPENAI_MODELS, 'gpt-6.2-astra'],
+        ['OPENAI_MODELS', OPENAI_MODELS, 'gpt-6.3-astra'],
         ['OPENAI_MODELS', OPENAI_MODELS, 'gpt-6.2-sol'],
         ...META_MODELS.map((m) => ['META_MODELS', META_MODELS, m.value]),
         ['XAI_MODELS', XAI_MODELS, 'grok-4.7'],

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DEC_2026_PRICE_CHECK_AT, getPricing, isDeepSeekPeak, normalizeModelName, DEEPSEEK_V4_PRICE_CHANGE_AT, GEMINI_FLASH_PROMO_END_AT, GEMINI_ARGON_INTRO_END_AT, DEEPSEEK_WEEKEND_OFFPEAK_AT, GPT_56_SOL_PRICE_CUT_AT, DEEPSEEK_V41_FLASH_AT, GLM_53_FLASH_PROMO_END_AT } from '../src/utils/pricing.js';
+import { DEC_2026_PRICE_CHECK_AT, META_EMBER_FREE_END_AT, getPricing, isDeepSeekPeak, normalizeModelName, DEEPSEEK_V4_PRICE_CHANGE_AT, GEMINI_FLASH_PROMO_END_AT, GEMINI_ARGON_INTRO_END_AT, DEEPSEEK_WEEKEND_OFFPEAK_AT, GPT_56_SOL_PRICE_CUT_AT, DEEPSEEK_V41_FLASH_AT, GLM_53_FLASH_PROMO_END_AT } from '../src/utils/pricing.js';
 
 const BEFORE = DEEPSEEK_V4_PRICE_CHANGE_AT - 1;
 const AFTER = DEEPSEEK_V4_PRICE_CHANGE_AT;
@@ -522,6 +522,22 @@ describe('getPricing — 2026-10 の新モデル', () => {
         expect(getPricing('openai/gpt-oss-120b', DEC_2026_PRICE_CHECK_AT - 1)).toMatchObject({ in: 0.15, out: 0.60 });
         expect(getPricing('openai/gpt-oss-120b', DEC_2026_PRICE_CHECK_AT)).toMatchObject({ in: 0.33, out: 0.71 });
         expect(getPricing('openai/gpt-oss-20b', DEC_2026_PRICE_CHECK_AT)).toMatchObject({ in: 0.17, out: 0.36 });
+    });
+
+    it('GPT-6.3 Astra は 6.2 Astra と同額（272K 超は上位段）', () => {
+        const DEC = Date.UTC(2026, 11, 14);
+        expect(getPricing('gpt-6.3-astra', DEC)).toMatchObject({ in: 8, out: 40, cr: 0.40 });
+        expect(getPricing('gpt-6.3-astra', DEC).longCtx).toMatchObject({ threshold: 272_000, in: 16, out: 60, cr: 0.80 });
+    });
+
+    it('Muse Ember 1.1 は 12/15（太平洋時間）まで無料、そのあとは $0.07 / $0.35', () => {
+        // 太平洋標準時 12/15 23:59 の直後 ＝ UTC 12/16 8:00
+        expect(META_EMBER_FREE_END_AT).toBe(Date.UTC(2026, 11, 16, 8, 0));
+        expect(getPricing('muse-ember-1.1', META_EMBER_FREE_END_AT - 1)).toMatchObject({ in: 0, out: 0, cr: 0 });
+        expect(getPricing('muse-ember-1.1', META_EMBER_FREE_END_AT)).toMatchObject({ in: 0.07, out: 0.35, cr: 0.002 });
+        expect(getPricing('muse-ember-1.1', META_EMBER_FREE_END_AT).longCtx).toBeUndefined();
+        // 1.0 は従来どおり
+        expect(getPricing('muse-ember-1.0', META_EMBER_FREE_END_AT)).toMatchObject({ in: 0.10, out: 0.50 });
     });
 
     it('12月に足したモデル（Muse Ember・GLM-5.4・GLM-5.3 FlashX・Qwen3.8 27B・Mistral Large 4）', () => {

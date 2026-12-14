@@ -119,6 +119,8 @@ export const MODEL_PRICING = {
     'muse-spark-1-2-contributor': { in: 0.10, out: 0.20, cr: 0.002 },
     'muse-wonder-1-0':            { in: 4,    out: 20,   cr: 0.20 },
     'muse-spark-1-3':             { in: 1.25, out: 4.25, cr: 0.15 },
+    // Muse Ember 1.1。長コンテキストの別単価は無い。2026-12-15 までの無料期間は MODEL_PRICING_META_EMBER_FREE
+    'muse-ember-1-1':             { in: 0.07, out: 0.35, cr: 0.002 },
     // Muse Ember 1.0。入力が 200K トークンを超えると、リクエスト全体が上位段の単価になる
     'muse-ember-1-0':             { in: 0.10, out: 0.50, cr: 0.004, longCtx: { threshold: 200_000, in: 0.30, out: 1.50, cr: 0.012 } },
     'muse-spark-1-2':             { in: 1.25, out: 4.25, cr: 0.15 },
@@ -135,6 +137,8 @@ export const MODEL_PRICING = {
     // GPT-6.1 Sol（2026-09-29）は 6 Sol と同額だがキャッシュヒットが半額。
     // GPT-6.2 Astra / Sol（2026-11-17）。272K 超は入力・キャッシュ2倍、出力1.5倍。
     // 'gpt-6-2-*' と 'gpt-6-*' は前方一致で互いに当たらない（'gpt-6-2-sol' は 'gpt-6-sol' で始まらない）
+    // GPT-6.3 Astra（2026-12-11）。6.2 Astra と同額
+    'gpt-6-3-astra': { in: 8,    out: 40,   cr: 0.40, longCtx: { threshold: 272_000, in: 16,   out: 60,   cr: 0.80 } },
     'gpt-6-2-astra': { in: 8,    out: 40,   cr: 0.40, longCtx: { threshold: 272_000, in: 16,   out: 60,   cr: 0.80 } },
     'gpt-6-2-sol':   { in: 2,    out: 10,   cr: 0.10, longCtx: { threshold: 272_000, in: 4,    out: 15,   cr: 0.20 } },
     'gpt-6-astra':   { in: 10,   out: 50,   cr: 1,    longCtx: { threshold: 272_000, in: 20,   out: 75,   cr: 2    } },
@@ -248,6 +252,13 @@ export const MODEL_PRICING_GEMINI_ARGON_INTRO = {
     'gemini-4-argon': { in: 2, out: 10, cr: 0.10 },
 };
 
+// Muse Ember 1.1 の無料期間の終わり（「December 8 until 11:59pm Pacific Time on December 15, 2026」）。
+// 太平洋標準時（UTC-8）の 12/15 23:59 の直後＝ UTC の 12/16 8:00 で切り替える。
+export const META_EMBER_FREE_END_AT = Date.UTC(2026, 11, 16, 8, 0, 0);
+export const MODEL_PRICING_META_EMBER_FREE = {
+    'muse-ember-1-1': { in: 0, out: 0, cr: 0 },
+};
+
 // DeepSeek V4.1 Flash の公開日（2026-09-10）。この日から旧名 'deepseek-v4-flash'
 // （と '-vision-exp'）が V4.1 Flash へ転送され、Flash の単価で課金されるようになった。
 // 公式の変更履歴に時刻の記載が無いため UTC の 0時で切り替える。
@@ -337,6 +348,12 @@ export function getPricing(modelName, timestamp) {
     // （時刻が無い古いデータも、割引開始より前に存在しえないので割引期間として扱う）
     if (!timestamp || timestamp < GEMINI_FLASH_PROMO_END_AT) {
         for (const [key, price] of Object.entries(MODEL_PRICING_GEMINI_FLASH_PROMO)) {
+            if (m.startsWith(key)) return price;
+        }
+    }
+    // Muse Ember 1.1 の無料期間（2026-12-08〜12-15 太平洋時間）。公開前のメッセージは無いので下限は設けない
+    if (!timestamp || timestamp < META_EMBER_FREE_END_AT) {
+        for (const [key, price] of Object.entries(MODEL_PRICING_META_EMBER_FREE)) {
             if (m.startsWith(key)) return price;
         }
     }

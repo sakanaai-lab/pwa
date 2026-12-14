@@ -36,6 +36,7 @@ const REASONING_LEVELS_BY_MODEL = [
     ['gpt-6-1-sol', ['low', 'medium', 'high', 'xhigh', 'max']],
     ['gpt-6-1-terra', ['none', 'low', 'medium', 'high', 'xhigh', 'max']],
     ['gpt-6-astra', ['low', 'medium', 'high', 'xhigh', 'max']],
+    ['gpt-6-3-astra', ['low', 'medium', 'high', 'xhigh', 'max']],
     ['gpt-6-2-astra', ['low', 'medium', 'high', 'xhigh', 'max']],
     ['gpt-6-2-sol',   ['low', 'medium', 'high', 'xhigh', 'max']],
 ];
@@ -62,12 +63,15 @@ export function getOpenAIReasoningLevels(model) {
  * GPT-6.2 系は「ツール呼び出しには Responses API が必要」とされているため、
  * Chat Completions では送らない（送ると断られる）。
  * https://developers.openai.com/api/docs/changelog （2026-11-17）
+ * GPT-6.3 Astra（2026-12-11）は、モデルのページで使える道具が「Responses API のとき」とだけ
+ * 書かれていて、Chat Completions で使えるかがはっきりしない。毎回断られるよりは、
+ * 関数なしで返事が返るほうがよいので、6.2 と同じく送らない。
  * @param {string} model
  * @returns {boolean}
  */
 export function openaiChatSupportsTools(model) {
     const m = normalizeModelName(model);
-    return !m.startsWith('gpt-6-2');
+    return !m.startsWith('gpt-6-2') && !m.startsWith('gpt-6-3');
 }
 
 /**
