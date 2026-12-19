@@ -53,6 +53,7 @@ export const GEMINI_MODELS = [
     { value: 'gemini-4-carbon', label: 'gemini-4-carbon' },
     { value: 'gemini-4-neon', label: 'gemini-4-neon' },
     { value: 'gemini-4-argon', label: 'gemini-4-argon' },
+    { value: 'gemini-helium', label: 'gemini-helium' },
     { value: 'gemini-4-hydrogen', label: 'gemini-4-hydrogen' },
     { value: 'gemini-3.8-flash', label: 'gemini-3.8-flash' },
     { value: 'gemini-3.6-flash', label: 'gemini-3.6-flash' },
@@ -426,6 +427,9 @@ export const SAKURAAI_MODELS = [
 export const DEFAULT_SAKURAAI_MODEL = 'llm-jp-3.1-8x13b-instruct4';
 
 export const VERSION_HISTORY = {
+    '1.81': [
+        'Gemini Helium に対応しました。Gemini 4 Hydrogen の後継で、値段は同じ（入力$1.50／出力$7.50）、無料枠でも使えます。思考の深さは minimal から xhigh まで選べます。',
+    ],
     '1.80': [
         'GPT-6.3 Astra に対応しました。入力$8／出力$40（GPT-6.2 Astra と同じ値段）で、推論の強さは low〜max から選べます。GPT-6.2 と同じく、このアプリの送り方では Function Calling（関数）を使わずに送ります。',
         'Meta の Muse Ember 1.1（入力$0.07／出力$0.35）を追加しました。12月15日（太平洋時間）までは無料で、推定コストも無料期間は 0 円で計算します。',

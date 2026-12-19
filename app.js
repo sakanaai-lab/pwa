@@ -1922,6 +1922,7 @@ ${relationship_context}`;
     { value: "gemini-4-carbon", label: "gemini-4-carbon" },
     { value: "gemini-4-neon", label: "gemini-4-neon" },
     { value: "gemini-4-argon", label: "gemini-4-argon" },
+    { value: "gemini-helium", label: "gemini-helium" },
     { value: "gemini-4-hydrogen", label: "gemini-4-hydrogen" },
     { value: "gemini-3.8-flash", label: "gemini-3.8-flash" },
     { value: "gemini-3.6-flash", label: "gemini-3.6-flash" },
@@ -2240,6 +2241,9 @@ ${relationship_context}`;
   ];
   var DEFAULT_SAKURAAI_MODEL = "llm-jp-3.1-8x13b-instruct4";
   var VERSION_HISTORY = {
+    "1.81": [
+      "Gemini Helium に対応しました。Gemini 4 Hydrogen の後継で、値段は同じ（入力$1.50／出力$7.50）、無料枠でも使えます。思考の深さは minimal から xhigh まで選べます。"
+    ],
     "1.80": [
       "GPT-6.3 Astra に対応しました。入力$8／出力$40（GPT-6.2 Astra と同じ値段）で、推論の強さは low〜max から選べます。GPT-6.2 と同じく、このアプリの送り方では Function Calling（関数）を使わずに送ります。",
       "Meta の Muse Ember 1.1（入力$0.07／出力$0.35）を追加しました。12月15日（太平洋時間）までは無料で、推定コストも無料期間は 0 円で計算します。",
@@ -3231,6 +3235,8 @@ Reason: [NGの場合の理由]`,
     "gemini-4-argon": { in: 4, out: 20, cr: 0.2 },
     // 4 Hydrogen（2026-11-12 GA）。導入価格なし・1M まで一律（長コンテキストの別単価なし）。無料枠あり。
     "gemini-4-hydrogen": { in: 1.5, out: 7.5, cr: 0.075 },
+    // Gemini Helium（2026-12-18 GA、Hydrogen の後継）。モデル名に「4」が付かない。Hydrogen と同額・無料枠あり
+    "gemini-helium": { in: 1.5, out: 7.5, cr: 0.075 },
     // 4 Neon（2026-11-18 GA）。導入価格なし・1M まで一律。無料枠なし。
     "gemini-4-neon": { in: 3, out: 15, cr: 0.15 },
     "gemini-3-8-flash": { in: 1.5, out: 7.5, cr: 0.15 },
@@ -3407,6 +3413,7 @@ Reason: [NGの場合の理由]`,
       return ["minimal", "low", "medium", "high"];
     }
     if (m.startsWith("gemini-4-hydrogen") || m.startsWith("gemini-4-neon")) return ["low", "medium", "high", "xhigh"];
+    if (m.startsWith("gemini-helium")) return ["minimal", "low", "medium", "high", "xhigh"];
     const major = /^gemini-(\d+)(?:-(\d+))?/.exec(m);
     if (major) {
       const v = Number(major[1]);

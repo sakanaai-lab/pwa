@@ -524,6 +524,12 @@ describe('getPricing — 2026-10 の新モデル', () => {
         expect(getPricing('openai/gpt-oss-20b', DEC_2026_PRICE_CHECK_AT)).toMatchObject({ in: 0.17, out: 0.36 });
     });
 
+    it('Gemini Helium は Hydrogen と同額・長コンテキスト段なし', () => {
+        const DEC = Date.UTC(2026, 11, 19);
+        expect(getPricing('gemini-helium', DEC)).toMatchObject({ in: 1.50, out: 7.50, cr: 0.075 });
+        expect(getPricing('gemini-helium', DEC).longCtx).toBeUndefined();
+    });
+
     it('GPT-6.3 Astra は 6.2 Astra と同額（272K 超は上位段）', () => {
         const DEC = Date.UTC(2026, 11, 14);
         expect(getPricing('gpt-6.3-astra', DEC)).toMatchObject({ in: 8, out: 40, cr: 0.40 });

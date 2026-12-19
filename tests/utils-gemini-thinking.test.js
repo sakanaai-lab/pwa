@@ -21,6 +21,15 @@ describe('getGeminiThinkingLevels', () => {
         }
     });
 
+    // 回帰: 名前に版の数字が無い（'gemini-helium'）ため、数字での判定に当たらず項目が隠れていた
+    it('Gemini Helium は minimal〜xhigh（名前に数字が無くても拾う）', () => {
+        expect(getGeminiThinkingLevels('gemini-helium')).toEqual(['minimal', 'low', 'medium', 'high', 'xhigh']);
+        expect(buildGeminiThinkingConfig({ model: 'gemini-helium', thinkingLevel: 'xhigh' })).toEqual({ thinkingLevel: 'XHIGH' });
+        expect(buildGeminiThinkingConfig({ model: 'gemini-helium', thinkingLevel: 'minimal' })).toEqual({ thinkingLevel: 'MINIMAL' });
+        // 軽い用途ではいちばん軽い minimal。thinking_budget は送らない
+        expect(buildGeminiLightThinkingConfig('gemini-helium')).toEqual({ thinkingLevel: 'MINIMAL' });
+    });
+
     it('4 Neon も low / medium / high / xhigh（minimal はエラーになるので出さない）', () => {
         expect(getGeminiThinkingLevels('gemini-4-neon')).toEqual(['low', 'medium', 'high', 'xhigh']);
         expect(buildGeminiThinkingConfig({ model: 'gemini-4-neon', thinkingLevel: 'xhigh' })).toEqual({ thinkingLevel: 'XHIGH' });
