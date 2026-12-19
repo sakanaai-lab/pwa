@@ -25,6 +25,8 @@ describe('geminiAcceptsSamplingParams', () => {
         expect(geminiAcceptsSamplingParams('gemini-4-argon')).toBe(false);
         // 4 Carbon も「temperature / top_p / top_k は無視される」と案内されている
         expect(geminiAcceptsSamplingParams('gemini-4-carbon')).toBe(false);
+        // Helium も「temperature / top_p / top_k を外す」と案内されている
+        expect(geminiAcceptsSamplingParams('gemini-helium')).toBe(false);
         expect(geminiAcceptsSamplingParams('gemini-3.9-flash')).toBe(false);
         expect(geminiAcceptsSamplingParams('gemini-flash-latest')).toBe(false);
     });
@@ -50,6 +52,7 @@ describe('geminiAcceptsThinkingBudget', () => {
         expect(geminiAcceptsThinkingBudget('gemini-4-flash')).toBe(false);
         expect(geminiAcceptsThinkingBudget('gemini-4-argon')).toBe(false);
         expect(geminiAcceptsThinkingBudget('gemini-4-carbon')).toBe(false);
+        expect(geminiAcceptsThinkingBudget('gemini-helium')).toBe(false);
         expect(geminiAcceptsThinkingBudget('gemini-3.9-flash')).toBe(false);
         expect(geminiAcceptsThinkingBudget('gemini-flash-latest')).toBe(false);
     });
