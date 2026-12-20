@@ -6,6 +6,7 @@ import { elements } from '../dom-elements.js';
 import { state } from '../state.js';
 import { uiUtils } from '../ui.js';
 import { mergeByNewest } from '../utils/merge.js';
+import { requiredAssetIds as collectRequiredAssetIds } from '../utils/backup.js';
 
 export const syncMethods = {
 
@@ -884,6 +885,30 @@ export const syncMethods = {
 
 
 
+    /**
+     * この端末に今ある画像の実体（画像素材と、チャットの画像）を ID → Blob で集める。
+     * 取り込みで DB を空にする前に呼び、取り込み後も使える画像を引き継ぐのに使う。
+     * @returns {Promise<Map<string, Blob>>}
+     */
+    async _collectLocalAssetBlobs() {
+        const blobs = new Map();
+        const localImageAssets = await dbUtils.getAllAssets();
+        localImageAssets.forEach(asset => {
+            if (asset.assetId && asset.blob) blobs.set(asset.assetId, asset.blob);
+        });
+        const localChatImages = await new Promise((res, rej) => {
+            const store = dbUtils._getStore('image_store');
+            const request = store.getAll();
+            request.onsuccess = () => res(request.result);
+            request.onerror = (e) => rej(e.target.error);
+        });
+        localChatImages.forEach(image => {
+            if (image.id && image.blob) blobs.set(image.id, image.blob);
+        });
+        return blobs;
+    },
+
+
     async importDataFromString(jsonString) {
         console.log("[Data Import V2] 文字列からのデータインポートを開始します。");
         uiUtils.showProgressDialog('インポートデータを準備中...');
@@ -896,30 +921,10 @@ export const syncMethods = {
             
             const cloudData = parsedData.data;
 
-            const localAssetsBeforeClear = new Map();
-            const localImageAssets = await dbUtils.getAllAssets();
-            localImageAssets.forEach(asset => {
-                if(asset.assetId && asset.blob) localAssetsBeforeClear.set(asset.assetId, asset.blob);
-            });
-            const localChatImages = await new Promise((res, rej) => {
-                const store = dbUtils._getStore('image_store');
-                const request = store.getAll();
-                request.onsuccess = () => res(request.result);
-                request.onerror = (e) => rej(e.target.error);
-            });
-            localChatImages.forEach(image => {
-                if(image.id && image.blob) localAssetsBeforeClear.set(image.id, image.blob);
-            });
+            const localAssetsBeforeClear = await this._collectLocalAssetBlobs();
             console.log(`[Sync Pull] ローカルに存在するアセットBlob: ${localAssetsBeforeClear.size}件をメモリに保持しました。`);
 
-            const requiredAssetIds = new Set();
-            (cloudData.profiles || []).forEach(p => { if (p.iconAssetId) requiredAssetIds.add(p.iconAssetId); });
-            (cloudData.assets || []).forEach(a => { if (a.assetId) requiredAssetIds.add(a.assetId); });
-            (cloudData.chats || []).forEach(c => {
-                (c.messages || []).forEach(m => {
-                    if (m.imageIds) m.imageIds.forEach(id => { if(id) requiredAssetIds.add(id); });
-                });
-            });
+            const requiredAssetIds = collectRequiredAssetIds(cloudData);
             console.log(`[Sync Pull] クラウドが必要とするアセットID: ${requiredAssetIds.size}件`);
 
             const assetsToDownloadIds = [...requiredAssetIds].filter(id => !localAssetsBeforeClear.has(id));
