@@ -8,6 +8,7 @@ import { messageMethods } from './app-logic/message.js';
 import { attachmentMethods } from './app-logic/attachment.js';
 import { mediaMethods } from './app-logic/media.js';
 import { memoryMethods } from './app-logic/memory.js';
+import { backupMethods } from './app-logic/backup.js';
 
 export const appLogic = Object.assign(
     {},
@@ -18,5 +19,6 @@ export const appLogic = Object.assign(
     messageMethods,
     attachmentMethods,
     mediaMethods,
-    memoryMethods
+    memoryMethods,
+    backupMethods
 );

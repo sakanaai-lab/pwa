@@ -1820,6 +1820,15 @@ export const lifecycleMethods = {
             }
         });
 
+        // 全データのファイル保存・ファイルから戻す（Dropbox なしで使える）
+        elements.backupExportBtn?.addEventListener('click', () => appLogic.exportBackupFile());
+        elements.backupImportBtn?.addEventListener('click', () => elements.backupImportInput?.click());
+        elements.backupImportInput?.addEventListener('change', (event) => {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = ''; // 同じファイルをもう一度選んでも反応するように
+            if (file) appLogic.importBackupFile(file);
+        });
+
         elements.dropboxDisconnectBtn.addEventListener('click', async () => {
             const confirmed = await uiUtils.showCustomConfirm("Dropboxとの連携を解除しますか？同期されなくなります。");
             if (confirmed) {

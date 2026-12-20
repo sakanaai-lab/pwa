@@ -35,7 +35,7 @@
                 console.error("AWS Bedrock Runtime SDKの読み込みに失敗しました:", err);
             });
     </script>
-    <script src="app.js?v=1.25.106" defer></script>
+    <script src="app.js?v=1.25.107" defer></script>
 </head>
 <body>
     <div class="app-container">
@@ -940,6 +940,34 @@
                                 連携を解除
                             </button>
                         </div>
+                    </div>
+
+                    <!-- 全データのファイル保存（Dropbox なしで使える） -->
+                    <div id="backup-file-section" style="border-top: 1px dashed var(--border-color); margin-top: 24px; padding-top: 16px;">
+                        <h4 style="margin: 0 0 8px;">ファイルに保存・ファイルから戻す</h4>
+                        <!-- .sync-description は横並び（flex）なので使わない。太字が縦に並んでしまう -->
+                        <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.6; margin: 0 0 16px;">
+                            チャット・プロファイル・メモリ・プロジェクト・画像・壁紙を、まとめて1つのファイルに保存します。機種変更のときや、ブラウザのデータが消えてしまったときの備えに使えます。Dropbox は要りません。<br>
+                            ⚠️ ファイルから戻すと、その端末のデータはファイルの中身に<strong>置き換わります</strong>（足し合わせではありません）。
+                        </p>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="backup-include-keys">
+                            APIキーもファイルに入れる
+                        </label>
+                        <p style="font-size: 11px; color: var(--text-secondary); margin-top: -5px; margin-bottom: 10px;">
+                            入れない場合、戻した端末で入力済みのキーがそのまま使われます。入れた場合、ファイルを人に渡すとキーを使われてしまうので気をつけてください。
+                        </p>
+                        <div class="sync-actions" style="margin-top: 12px; grid-template-columns: 1fr;">
+                            <button id="backup-export-btn" type="button">
+                                <span class="material-symbols-outlined">download</span>
+                                ファイルに保存
+                            </button>
+                            <button id="backup-import-btn" type="button">
+                                <span class="material-symbols-outlined">upload_file</span>
+                                ファイルから戻す
+                            </button>
+                        </div>
+                        <input type="file" id="backup-import-input" accept=".json,application/json" class="hidden">
                     </div>
                 </div>
 
