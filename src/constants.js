@@ -313,6 +313,8 @@ export const DEFAULT_OPENAI_MODEL = 'gpt-6-luna';
 
 export const ANTHROPIC_MODELS = [
     { value: 'claude-fable-5-2', label: 'Claude Fable 5.2' },
+    { value: 'claude-opus-5-6', label: 'Claude Opus 5.6' },
+    { value: 'claude-sonnet-5-6', label: 'Claude Sonnet 5.6' },
     { value: 'claude-opus-5-5', label: 'Claude Opus 5.5' },
     { value: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5' },
     { value: 'claude-haiku-5-5', label: 'Claude Haiku 5.5' },
@@ -335,7 +337,7 @@ export const DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-4-6';
 // - Effort 非対応（OFFのみ）: Haiku 4.5, Sonnet 4.5, Claude 3.x / 2.x
 export function getAnthropicEffortLevels(model) {
     if (!model) return null;
-    // 'claude-opus-5' / 'claude-sonnet-5' は 5.5 も含む。Haiku 5.5 は 4.5 と違い Effort に対応（low〜max）
+    // 'claude-opus-5' / 'claude-sonnet-5' は 5.5 / 5.6 も含む。Haiku 5.5 は 4.5 と違い Effort に対応（low〜max）
     const full = ['claude-opus-5', 'claude-opus-4-8', 'claude-opus-4-7', 'claude-sonnet-5', 'claude-fable-5', 'claude-mythos-5', 'claude-haiku-5'];
     if (full.some((p) => model.startsWith(p))) return ['', 'low', 'medium', 'high', 'xhigh', 'max'];
     if (model.startsWith('claude-opus-4-6') || model.startsWith('claude-sonnet-4-6')) return ['', 'low', 'medium', 'high', 'max'];
@@ -427,6 +429,10 @@ export const SAKURAAI_MODELS = [
 export const DEFAULT_SAKURAAI_MODEL = 'llm-jp-3.1-8x13b-instruct4';
 
 export const VERSION_HISTORY = {
+    '1.83': [
+        'Claude Opus 5.6 と Claude Sonnet 5.6 に対応しました。値段はそれぞれ Opus 5.5・Sonnet 5.5 と同じです（Opus 5.6 は入力$4／出力$20、Sonnet 5.6 は入力$2／出力$10）。',
+        'この2つは思考を止められないモデルです。思考の深さを「OFF」にしていても、いちばん浅い low で考えてから返事をします（Sonnet 5.5 とはここが違います）。',
+    ],
     '1.82': [
         '全データを1つのファイルに保存し、そのファイルから戻せるようになりました。設定の「データ同期」にある「ファイルに保存」「ファイルから戻す」を使います。Dropbox は要りません。機種変更のときや、ブラウザのデータが消えてしまったときの備えにどうぞ。',
         '保存されるのは、チャット（画像・添付を含む）、プロファイル、メモリ、プロジェクト、壁紙です。APIキーは既定では入れません（入れたいときは「APIキーもファイルに入れる」にチェック）。入れなかった場合、戻した端末で入力済みのキーがそのまま使われます。',

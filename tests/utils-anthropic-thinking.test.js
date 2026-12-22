@@ -19,6 +19,14 @@ describe('anthropicThinkingOff（思考の深さ: OFF のときに送る形）',
         expect(anthropicThinkingOff('claude-sonnet-5-5')).toEqual({ thinking: { type: 'between_tools' }, effort: null });
     });
 
+    // Opus 5.6 / Sonnet 5.6 は disabled も between_tools も 400。Sonnet 5.6 を 5.5 と同じ扱いにしない
+    it('Opus 5.6 / Sonnet 5.6 は思考を止められないので、thinking を送らず low にする', () => {
+        for (const m of ['claude-opus-5-6', 'claude-opus-5.6', 'claude-sonnet-5-6', 'claude-sonnet-5.6']) {
+            expect(anthropicThinkingOff(m)).toEqual({ thinking: null, effort: 'low' });
+            expect(anthropicAlwaysThinks(m)).toBe(true);
+        }
+    });
+
     // 'claude-opus-5' / 'claude-sonnet-5' の前方一致で 5.5 と取り違えない
     it('Opus 5 / Sonnet 5 / Haiku 5.5 / 4.x は従来どおり disabled', () => {
         for (const m of ['claude-opus-5', 'claude-sonnet-5', 'claude-haiku-5-5', 'claude-opus-4-8', 'claude-sonnet-4-6', 'claude-haiku-4-5-20251001']) {
@@ -37,6 +45,11 @@ describe('Effort の選択肢', () => {
         expect(getAnthropicEffortLevels('claude-sonnet-5-5')).toEqual(['', 'low', 'medium', 'high', 'xhigh', 'max']);
         expect(getAnthropicEffortLevels('claude-haiku-5-5')).toEqual(['', 'low', 'medium', 'high', 'xhigh', 'max']);
         expect(getAnthropicEffortLevels('claude-haiku-4-5-20251001')).toEqual(['']);
+    });
+
+    it('Opus 5.6 / Sonnet 5.6 は low〜max を選べる', () => {
+        expect(getAnthropicEffortLevels('claude-opus-5-6')).toEqual(['', 'low', 'medium', 'high', 'xhigh', 'max']);
+        expect(getAnthropicEffortLevels('claude-sonnet-5-6')).toEqual(['', 'low', 'medium', 'high', 'xhigh', 'max']);
     });
 });
 
@@ -69,8 +82,8 @@ describe('Claude Fable 5.2', () => {
 
 describe('anthropicAllowsForcedToolChoice', () => {
     // 回帰: 「Function Calling を強制」で tool_choice: any を送り、Fable 5 系・Opus 5.5・Sonnet 5.5 で 400 になりえた
-    it('Fable / Mythos 5 系・Opus 5.5・Sonnet 5.5 には強制を付けない', () => {
-        for (const m of ['claude-fable-5-2', 'claude-fable-5-1', 'claude-fable-5', 'claude-mythos-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5']) {
+    it('Fable / Mythos 5 系・Opus 5.5 / 5.6・Sonnet 5.5 / 5.6 には強制を付けない', () => {
+        for (const m of ['claude-fable-5-2', 'claude-fable-5-1', 'claude-fable-5', 'claude-mythos-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-opus-5-6', 'claude-sonnet-5-6']) {
             expect(anthropicAllowsForcedToolChoice(m)).toBe(false);
         }
     });

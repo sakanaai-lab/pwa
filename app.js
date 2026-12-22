@@ -2166,6 +2166,8 @@ ${relationship_context}`;
   var DEFAULT_OPENAI_MODEL = "gpt-6-luna";
   var ANTHROPIC_MODELS = [
     { value: "claude-fable-5-2", label: "Claude Fable 5.2" },
+    { value: "claude-opus-5-6", label: "Claude Opus 5.6" },
+    { value: "claude-sonnet-5-6", label: "Claude Sonnet 5.6" },
     { value: "claude-opus-5-5", label: "Claude Opus 5.5" },
     { value: "claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
     { value: "claude-haiku-5-5", label: "Claude Haiku 5.5" },
@@ -2245,6 +2247,10 @@ ${relationship_context}`;
   ];
   var DEFAULT_SAKURAAI_MODEL = "llm-jp-3.1-8x13b-instruct4";
   var VERSION_HISTORY = {
+    "1.83": [
+      "Claude Opus 5.6 と Claude Sonnet 5.6 に対応しました。値段はそれぞれ Opus 5.5・Sonnet 5.5 と同じです（Opus 5.6 は入力$4／出力$20、Sonnet 5.6 は入力$2／出力$10）。",
+      "この2つは思考を止められないモデルです。思考の深さを「OFF」にしていても、いちばん浅い low で考えてから返事をします（Sonnet 5.5 とはここが違います）。"
+    ],
     "1.82": [
       "全データを1つのファイルに保存し、そのファイルから戻せるようになりました。設定の「データ同期」にある「ファイルに保存」「ファイルから戻す」を使います。Dropbox は要りません。機種変更のときや、ブラウザのデータが消えてしまったときの備えにどうぞ。",
       "保存されるのは、チャット（画像・添付を含む）、プロファイル、メモリ、プロジェクト、壁紙です。APIキーは既定では入れません（入れたいときは「APIキーもファイルに入れる」にチェック）。入れなかった場合、戻した端末で入力済みのキーがそのまま使われます。",
@@ -3077,6 +3083,8 @@ Reason: [NGの場合の理由]`,
     // Opus 5.5 は Opus 5 より安く（$4/$20）、キャッシュヒットも基本入力の0.05倍（他は0.1倍）。
     // 前方一致のため 'claude-opus-5' より前に置くこと（後ろだとそちらに先に一致する）。
     // ※ Fast mode（入力$8/出力$40）もあるが、アプリからは使わないので入れていない。
+    // Opus 5.6（2026-12-21）は 5.5 と同額。
+    "claude-opus-5-6": { in: 4, out: 20, cw5m: 5, cw1h: 8, cr: 0.2 },
     "claude-opus-5-5": { in: 4, out: 20, cw5m: 5, cw1h: 8, cr: 0.2 },
     "claude-opus-5": { in: 5, out: 25, cw5m: 6.25, cw1h: 10, cr: 0.5 },
     "claude-opus-4-8": { in: 5, out: 25, cw5m: 6.25, cw1h: 10, cr: 0.5 },
@@ -3089,6 +3097,8 @@ Reason: [NGの場合の理由]`,
     // 発表時は 2026-08-31 までの導入価格とされていたが、その後この額が正価になり、
     // 予定されていた $3/$15 への値上げは行われないと明記された（＝期間で分ける必要なし）。
     // Sonnet 5.5 は 5 と同額だがキャッシュヒットが基本入力の0.05倍。'claude-sonnet-5' より前に置くこと。
+    // Sonnet 5.6（2026-12-21）は 5.5 と同額。これも 'claude-sonnet-5' より前に置くこと。
+    "claude-sonnet-5-6": { in: 2, out: 10, cw5m: 2.5, cw1h: 4, cr: 0.1 },
     "claude-sonnet-5-5": { in: 2, out: 10, cw5m: 2.5, cw1h: 4, cr: 0.1 },
     "claude-sonnet-5": { in: 2, out: 10, cw5m: 2.5, cw1h: 4, cr: 0.2 },
     "claude-sonnet-4": { in: 3, out: 15, cw5m: 3.75, cw1h: 6, cr: 0.3 },
@@ -3456,7 +3466,7 @@ Reason: [NGの場合の理由]`,
   __name(buildGeminiLightThinkingConfig, "buildGeminiLightThinkingConfig");
 
   // src/utils/anthropic-thinking.js
-  var ALWAYS_THINKS = ["claude-fable-5", "claude-mythos-5", "claude-opus-5-5"];
+  var ALWAYS_THINKS = ["claude-fable-5", "claude-mythos-5", "claude-opus-5-5", "claude-opus-5-6", "claude-sonnet-5-6"];
   var BETWEEN_TOOLS = ["claude-sonnet-5-5"];
   function anthropicAlwaysThinks(model) {
     const m = normalizeModelName(model);

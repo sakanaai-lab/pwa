@@ -1421,7 +1421,7 @@ export const apiUtils = {
 
         // 新世代モデル（Opus 4.7/4.8/5・Sonnet 5・Fable 5 等）は temperature/top_p/top_k が
         // 廃止されており、送ると400になるため送らない。
-        // Haiku 5.5 も既定以外の値は400。'claude-opus-5' / 'claude-sonnet-5' は 5.5 も含む。
+        // Haiku 5.5 も既定以外の値は400。'claude-opus-5' / 'claude-sonnet-5' は 5.5 / 5.6 も含む。
         const rejectsSamplingParams = ['claude-opus-4-7', 'claude-opus-4-8', 'claude-opus-5', 'claude-sonnet-5', 'claude-fable-5', 'claude-mythos-5', 'claude-haiku-5'].some(m => model.startsWith(m));
         // thinking パラメータ非対応の旧モデル（Claude 3.x / 2.x）には thinking を送らない。
         const supportsThinkingParam = !model.startsWith('claude-3') && !model.startsWith('claude-2');
@@ -1495,7 +1495,7 @@ export const apiUtils = {
             if (anthropicTools.length > 0) {
                 requestBody.tools = anthropicTools;
                 // thinking有効時はtool_choice強制不可。
-                // Fable / Mythos 5 系・Opus 5.5・Sonnet 5.5 は思考を切っても any を 400 で断るので付けない
+                // Fable / Mythos 5 系・Opus 5.5 / 5.6・Sonnet 5.5 / 5.6 は思考を切っても any を 400 で断るので付けない
                 if (forceCalling && !useThinking && anthropicAllowsForcedToolChoice(model)) {
                     requestBody.tool_choice = { type: 'any' };
                 }

@@ -466,6 +466,20 @@ describe('getPricing — 2026-09 の新モデル', () => {
         expect(getPricing('claude-opus-5.5', NOW).cr).toBe(0.20);
     });
 
+    // 'claude-opus-5'（$5/$25、cr $0.50）に先に当たると25%高く計算されてしまう
+    it('Claude Opus 5.6 を引ける（5.5 と同額）', () => {
+        expect(getPricing('claude-opus-5-6', NOW))
+            .toMatchObject({ in: 4, out: 20, cw5m: 5, cw1h: 8, cr: 0.20 });
+        expect(getPricing('claude-opus-5.6', NOW).cr).toBe(0.20);
+    });
+
+    it('Claude Sonnet 5.6 を引ける（5.5 と同額）', () => {
+        expect(getPricing('claude-sonnet-5-6', NOW))
+            .toMatchObject({ in: 2, out: 10, cw5m: 2.50, cw1h: 4, cr: 0.10 });
+        // 'claude-sonnet-5'（cr $0.20）に先に当たらない
+        expect(getPricing('claude-sonnet-5.6', NOW).cr).toBe(0.10);
+    });
+
     it('GPT-6 Sol / Luna を引ける', () => {
         expect(getPricing('gpt-6-sol', NOW)).toMatchObject({ in: 2, out: 10, cr: 0.20 });
         expect(getPricing('gpt-6-luna', NOW)).toMatchObject({ in: 0.10, out: 0.50, cr: 0.01 });

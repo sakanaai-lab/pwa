@@ -17,6 +17,8 @@ export const MODEL_PRICING = {
     // Opus 5.5 は Opus 5 より安く（$4/$20）、キャッシュヒットも基本入力の0.05倍（他は0.1倍）。
     // 前方一致のため 'claude-opus-5' より前に置くこと（後ろだとそちらに先に一致する）。
     // ※ Fast mode（入力$8/出力$40）もあるが、アプリからは使わないので入れていない。
+    // Opus 5.6（2026-12-21）は 5.5 と同額。
+    'claude-opus-5-6': { in: 4,    out: 20,  cw5m: 5,     cw1h: 8,    cr: 0.20 },
     'claude-opus-5-5': { in: 4,    out: 20,  cw5m: 5,     cw1h: 8,    cr: 0.20 },
     'claude-opus-5':   { in: 5,    out: 25,  cw5m: 6.25,  cw1h: 10,   cr: 0.50 },
     'claude-opus-4-8': { in: 5,    out: 25,  cw5m: 6.25,  cw1h: 10,   cr: 0.50 },
@@ -29,6 +31,8 @@ export const MODEL_PRICING = {
     // 発表時は 2026-08-31 までの導入価格とされていたが、その後この額が正価になり、
     // 予定されていた $3/$15 への値上げは行われないと明記された（＝期間で分ける必要なし）。
     // Sonnet 5.5 は 5 と同額だがキャッシュヒットが基本入力の0.05倍。'claude-sonnet-5' より前に置くこと。
+    // Sonnet 5.6（2026-12-21）は 5.5 と同額。これも 'claude-sonnet-5' より前に置くこと。
+    'claude-sonnet-5-6': { in: 2,  out: 10,  cw5m: 2.50,  cw1h: 4,    cr: 0.10 },
     'claude-sonnet-5-5': { in: 2,  out: 10,  cw5m: 2.50,  cw1h: 4,    cr: 0.10 },
     'claude-sonnet-5': { in: 2,    out: 10,  cw5m: 2.50,  cw1h: 4,    cr: 0.20 },
     'claude-sonnet-4': { in: 3,    out: 15,  cw5m: 3.75,  cw1h: 6,    cr: 0.30 },
